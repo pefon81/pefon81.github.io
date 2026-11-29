@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zezo 语法教程</title>
+<style>
+  :root{
+    --ink:#16232A; --dim:#5C6B74; --ice:#00FFFF; --deep:#00838C; --hair:#DCE4E7;
+    --wash:#F4FAFB; --paper:#FCFEFE;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.85;font-size:16px;-webkit-font-smoothing:antialiased}
+  .shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:26px 16px 40px;
+    border-right:1px solid var(--hair);font-size:13px}
+  nav .ttl{font-weight:700;letter-spacing:.12em;color:var(--dim);font-size:11px;margin:0 0 12px}
+  nav a{display:block;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+  nav a.l2{padding-left:20px;color:var(--dim);font-size:12.5px}
+  nav a:hover{background:var(--wash);color:var(--deep)}
+  main{padding:34px 46px 90px;max-width:820px}
+  h1{font-size:25px;margin:52px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--ice);
+     line-height:1.4;scroll-margin-top:20px}
+  h1:first-child{margin-top:0}
+  h2{font-size:18px;margin:34px 0 10px;scroll-margin-top:20px}
+  p{margin:0 0 14px;text-align:justify}
+  hr{border:0;border-top:1px solid var(--hair);margin:34px 0}
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em;font-weight:700;
+    color:#0F3B42;background:var(--wash);border-radius:4px;padding:1px 5px}
+  table{border-collapse:collapse;width:100%;margin:14px 0 22px;font-size:14.5px}
+  th{text-align:left;font-weight:700;border-bottom:1.6px solid var(--ink);padding:8px 10px}
+  td{border-bottom:1px solid var(--hair);padding:7px 10px;vertical-align:top}
+  tbody tr:nth-child(even){background:var(--wash)}
+  blockquote{margin:16px 0;padding:12px 16px;background:var(--wash);
+    border-left:3px solid var(--deep);border-radius:0 6px 6px 0}
+  blockquote p{margin:0 0 6px}
+  blockquote p:last-child{margin-bottom:0}
+  blockquote strong{color:#0F3B42}
+  .nhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .nhead .ttl{margin:0}
+  #tocBtn{display:none;background:var(--wash);border:1px solid var(--hair);border-radius:6px;
+    padding:5px 12px;font-size:12px;color:var(--deep);cursor:pointer;font-family:inherit}
+  #tocBtn:hover{border-color:var(--deep)}
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr}
+    nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--hair);
+      padding:16px 18px}
+    nav .nlinks{display:none;max-height:56vh;overflow:auto}
+    nav.open .nlinks{display:block}
+    #tocBtn{display:inline-block}
+    main{padding:24px 20px 60px}
+  }
+  @media print{ nav{display:none} .shell{grid-template-columns:1fr} main{max-width:none;padding:0} }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav id="toc">
+    <div class="nhead"><span class="ttl">ZEZO 语法教程</span><button id="tocBtn" type="button">目录</button></div>
+    <div class="nlinks">
+<a class="l1" href="#h1">Zezo 语法教程</a>
+<a class="l1" href="#h2">1 音系</a>
+<a class="l2" href="#h3">1.1 字母表</a>
+<a class="l2" href="#h4">1.2 音节</a>
+<a class="l2" href="#h5">1.3 音节清单</a>
+<a class="l2" href="#h6">1.4 禁例</a>
+<a class="l1" href="#h7">2 词的结构</a>
+<a class="l2" href="#h8">2.1 词根与词尾</a>
+<a class="l2" href="#h9">2.2 五种形状</a>
+<a class="l2" href="#h10">2.3 切分</a>
+<a class="l2" href="#h11">2.4 无复合词</a>
+<a class="l1" href="#h12">3 词性</a>
+<a class="l1" href="#h13">4 词尾连用</a>
+<a class="l2" href="#h14">4.1 逐步定性</a>
+<a class="l2" href="#h15">4.2 另一例</a>
+<a class="l2" href="#h16">4.3 合法性限制</a>
+<a class="l1" href="#h17">5 句法</a>
+<a class="l2" href="#h18">5.1 基本语序</a>
+<a class="l2" href="#h19">5.2 双宾语序</a>
+<a class="l2" href="#h20">5.3 系词与表语</a>
+<a class="l2" href="#h21">5.4 属格</a>
+<a class="l2" href="#h22">5.5 修饰语位置</a>
+<a class="l2" href="#h23">5.6 多重修饰</a>
+<a class="l2" href="#h24">5.7 并列</a>
+<a class="l2" href="#h25">5.8 修饰语的叠用与并列</a>
+<a class="l2" href="#h26">5.9 情态动词</a>
+<a class="l2" href="#h27">5.10 介词性形容词</a>
+<a class="l2" href="#h28">5.11 疑问</a>
+<a class="l2" href="#h29">5.12 一般疑问</a>
+<a class="l2" href="#h30">5.13 句首连词</a>
+<a class="l2" href="#h31">5.14 复数</a>
+<a class="l2" href="#h32">5.15 祈使</a>
+<a class="l2" href="#h33">5.16 省略句</a>
+<a class="l2" href="#h34">5.17 倒装</a>
+<a class="l1" href="#h35">6 数词</a>
+<a class="l1" href="#h36">7 书写</a>
+<a class="l2" href="#h37">7.1 字母范围</a>
+<a class="l2" href="#h38">7.2 清音纠正</a>
+<a class="l2" href="#h39">7.3 外来语</a>
+<a class="l1" href="#h40">8 例句</a>
+<a class="l2" href="#h41">8.1 基本语序</a>
+<a class="l2" href="#h42">8.2 双宾语</a>
+<a class="l2" href="#h43">8.3 系词</a>
+<a class="l2" href="#h44">8.4 属格</a>
+<a class="l2" href="#h45">8.5 修饰语位置</a>
+<a class="l2" href="#h46">8.6 多重修饰</a>
+<a class="l2" href="#h47">8.7 并列</a>
+<a class="l2" href="#h48">8.8 情态</a>
+<a class="l2" href="#h49">8.9 介词性形容词</a>
+<a class="l2" href="#h50">8.10 疑问</a>
+<a class="l2" href="#h51">8.11 祈使</a>
+<a class="l2" href="#h52">8.12 句首连词</a>
+<a class="l2" href="#h53">8.13 复数</a>
+<a class="l2" href="#h54">8.14 数词</a>
+<a class="l2" href="#h55">8.15 省略</a>
+<a class="l2" href="#h56">8.16 倒装</a>
+<a class="l1" href="#h57">9 速查</a>
+<a class="l1" href="#h58">附录　词根的来源与分级</a>
+<a class="l2" href="#h59">各语言的例词</a>
+    </div>
+  </nav>
+  <main>
+<h1 id="h1">Zezo 语法教程</h1>
+<p>中正语的音系、词根与词尾</p>
+<p>依二〇二六年十一月议定的规则整理　·　现有词根 478 条，合法音节 38 个</p>
+<hr>
+<h1 id="h2">1 音系</h1>
+<p>Zezo 只用 12 个字母。其中 5 个是元音，7 个是辅音。字母之外的符号不进入书写，不用变音符号，也不靠大小写区别读音。</p>
+<h2 id="h3">1.1 字母表</h2>
+<p>元音按舌位排列，五个元音各占一格。</p>
+<table><thead><tr><th>i</th><th>u</th><th>e</th><th>o</th><th>a</th></tr></thead><tbody><tr><td>前高</td><td>后高</td><td>前中</td><td>后中</td><td>低</td></tr></tbody></table>
+<p>辅音按发音方式分成五组。</p>
+<table><thead><tr><th>d g</th><th>z</th><th>n</th><th>l</th><th>w y</th></tr></thead><tbody><tr><td>塞音</td><td>擦音</td><td>鼻音</td><td>边音</td><td>近音</td></tr></tbody></table>
+<h2 id="h4">1.2 音节</h2>
+<p>每个音节只有两种形状。一种是单独一个元音，记作 V；另一种是一个辅音加一个元音，记作 CV。</p>
+<p>音节不以辅音收尾，词中也不出现两个辅音相邻。因此 <code>dan</code> 这样的音节不存在，<code>dana</code> 一律切成 <code>da</code> 与 <code>na</code> 两段。<code>zogolo</code> 读作 zo.go.lo，三个音节都是 CV。</p>
+<h2 id="h5">1.3 音节清单</h2>
+<p>单独成音节的元音有 5 个，分别是 <code>a</code>、<code>e</code>、<code>i</code>、<code>o</code>、<code>u</code>。</p>
+<p>辅音加元音的组合，7 个辅音配 5 个元音共 35 种，扣掉不合法的两种，可用 33 种。合计合法音节 38 个。</p>
+<table><thead><tr><th></th><th>a</th><th>e</th><th>i</th><th>o</th><th>u</th></tr></thead><tbody><tr><td><strong>d</strong></td><td>da</td><td>de</td><td>di</td><td>do</td><td>du</td></tr><tr><td><strong>g</strong></td><td>ga</td><td>ge</td><td>gi</td><td>go</td><td>gu</td></tr><tr><td><strong>z</strong></td><td>za</td><td>ze</td><td>zi</td><td>zo</td><td>zu</td></tr><tr><td><strong>n</strong></td><td>na</td><td>ne</td><td>ni</td><td>no</td><td>nu</td></tr><tr><td><strong>l</strong></td><td>la</td><td>le</td><td>li</td><td>lo</td><td>lu</td></tr><tr><td><strong>w</strong></td><td>wa</td><td>we</td><td>wi</td><td>wo</td><td>—</td></tr><tr><td><strong>y</strong></td><td>ya</td><td>ye</td><td>—</td><td>yo</td><td>yu</td></tr></tbody></table>
+<h2 id="h6">1.4 禁例</h2>
+<blockquote><p><strong>两条禁例</strong></p><p><code>yi</code> 与 <code>wu</code> 不作为音节出现。y 与 w 只能位于音节的开头，不与 i、u 组合，也不承担韵尾。</p><p>同一个词内相邻的两个元音不能相同。<code>aa</code>、<code>oo</code> 以及跨音节拼出的 <code>daa</code> 都不合法。<code>zogolo</code> 里有三个 o，各自隔着辅音，不受这条限制。</p></blockquote>
+<hr>
+<h1 id="h7">2 词的结构</h1>
+<h2 id="h8">2.1 词根与词尾</h2>
+<p>一个词由词根与词尾两部分组成。词根承载词汇意义，词尾位于词的末尾，由元音构成，长度至少是一个元音。词根不单独成词。</p>
+<p>词根末尾的辅音与词尾的第一个元音合成一个音节。<code>zogol</code> 配 <code>o</code> 写作 <code>zogolo</code>，读作 zo.go.lo，其中 l 借了词尾的 o 作音节开头的辅音。词根必须以辅音收尾，原因就在这里：词根与词尾之间需要一个可以切开的记号。</p>
+<h2 id="h9">2.2 五种形状</h2>
+<p>词根有五种合法形状，全部以辅音收尾，末位辅音不能是 <code>w</code> 或 <code>y</code>。下表的例词取自现有词根，条数是各类在 478 条中的占比。</p>
+<table><thead><tr><th>形状</th><th>构成</th><th>例词</th><th>释义</th><th>条数</th></tr></thead><tbody><tr><td><code>c</code></td><td>单辅音</td><td><code>n</code></td><td>我</td><td>5</td></tr><tr><td><code>vc</code></td><td>元音接辅音</td><td><code>el</code></td><td>他</td><td>25</td></tr><tr><td><code>cvc</code></td><td>两个辅音夹一个元音</td><td><code>nil</code></td><td>水</td><td>137</td></tr><tr><td><code>vcvc</code></td><td>两个音节</td><td><code>azul</code></td><td>蓝</td><td>157</td></tr><tr><td><code>cvcvc</code></td><td>三个辅音夹两个元音</td><td><code>zogol</code></td><td>巧克力</td><td>154</td></tr></tbody></table>
+<p>末位不能是 w 与 y，与音系里那条限制同源。这两个字母只作音节开头的滑音，若放在词根末尾，词根与词尾之间就没有承担辅音功能的字母，切分记号随之消失。</p>
+<h2 id="h10">2.3 切分</h2>
+<p>切分从词末算起。词的最后一个辅音是词根与词尾的分界，它右侧的元音全部属于词尾。</p>
+<p><code>zogoloi</code> 切成 <code>zogol</code>、<code>o</code>、<code>i</code> 三段，读作 zo.go.lo.i。一个词的音节数等于词根的音节数加词尾的元音数，这里就是 2 加 2，共 4 个音节。</p>
+<p>词尾的每个元音算一步，方向从左到右。下一步的作用见第 4 节。</p>
+<h2 id="h11">2.4 无复合词</h2>
+<p>两个词根不拼接成一个词。一个概念由一个词根承载，需要更细的说法时靠词尾派生，或者另立一个词根。</p>
+<p>书写上并排的两个词根属于两个独立的词，中间没有接缝可讲。<code>zogol</code> 后面接 <code>dan</code> 仍是两个词，不构成复合词。</p>
+<hr>
+<h1 id="h12">3 词性</h1>
+<p>词性由词的最后一个元音决定，与词尾的长度无关。</p>
+<table><thead><tr><th>末元音</th><th>词性</th><th>例词</th><th>释义</th></tr></thead><tbody><tr><td><code>o</code></td><td>名词</td><td><code>zogolo</code></td><td>巧克力</td></tr><tr><td><code>u</code></td><td>动词</td><td><code>zogolu</code></td><td>淋巧克力</td></tr><tr><td><code>i</code></td><td>形容词或副词</td><td><code>zogoli</code></td><td>巧克力味的</td></tr><tr><td><code>ei</code></td><td>形容词，介词性</td><td><code>uwenei</code></td><td>在上面的</td></tr><tr><td><code>e</code></td><td>连词</td><td><code>e</code></td><td>并列，是 <code>dode</code> 的缩写</td></tr><tr><td><code>a</code></td><td>其他语法词</td><td>—</td><td>—</td></tr></tbody></table>
+<p>判定只看末元音这一个位置。<code>zogolo</code> 与 <code>zogolio</code> 的末元音都是 o，都归名词，但两者来历不同：前者由词根直接名词化，后者先把词根形容词化，再名词化。</p>
+<hr>
+<h1 id="h13">4 词尾连用</h1>
+<h2 id="h14">4.1 逐步定性</h2>
+<p>词尾可以连用。连用的单位是单个元音，不存在固定的词尾搭配表。每叠加一个元音，前一步的结果就按新元音的类别重新定性，方向从左到右。</p>
+<p>以 <code>zogol</code> 为例，逐步叠加得到的词形与词性如下。</p>
+<table><thead><tr><th>词尾</th><th>词形</th><th>词性</th><th>释义</th></tr></thead><tbody><tr><td><code>o</code></td><td><code>zogolo</code></td><td>名词</td><td>巧克力</td></tr><tr><td><code>i</code></td><td><code>zogoli</code></td><td>形容词</td><td>巧克力味的</td></tr><tr><td><code>u</code></td><td><code>zogolu</code></td><td>动词</td><td>淋巧克力</td></tr><tr><td><code>o + i</code></td><td><code>zogoloi</code></td><td>名词</td><td>含巧克力固体的，如趣多多</td></tr><tr><td><code>u + i</code></td><td><code>zogolui</code></td><td>形容词</td><td>淋过巧克力的</td></tr><tr><td><code>o + u</code></td><td><code>zogolou</code></td><td>动词</td><td>使变成巧克力</td></tr></tbody></table>
+<h2 id="h15">4.2 另一例</h2>
+<p><code>zez</code> 表示说与语言，同一个词根靠词尾分出两类词。<code>zezo</code> 是语言，<code>zezu</code> 是说，<code>zezoi</code> 是语言的。</p>
+<h2 id="h16">4.3 合法性限制</h2>
+<p>连用的节数没有上限。唯一的硬约束仍是相邻两个元音不能相同，所以 <code>o</code> 之后不能再接 <code>o</code>，<code>zogoloo</code> 不合法；词尾内部的元音只能在五个元音之间依次更换，<code>aioai</code> 这样的串在规则上合法。</p>
+<p>连用越长，指向的概念越窄，听的人要靠数元音的位置来定位派生链。这一条属于使用习惯，不写进规则。</p>
+<hr>
+<h1 id="h17">5 句法</h1>
+<h2 id="h18">5.1 基本语序</h2>
+<p>句子的核心是动词。主语放在动词之前，宾语放在动词之后。不及物句只有主语与动词两项，记作 SV；及物句在动词后接一个宾语，记作 SVO。</p>
+<table><thead><tr><th>句型</th><th>排列</th><th>构成</th></tr></thead><tbody><tr><td>不及物</td><td><code>SV</code></td><td>主语在前，动词在后，不带宾语</td></tr><tr><td>及物</td><td><code>SVO</code></td><td>主语在前，动词居中，宾语在后</td></tr><tr><td>双宾</td><td><code>SVOO</code></td><td>动词后依次接两个宾语</td></tr><tr><td>主系表</td><td><code>S + za + P</code></td><td>主语在前，系词 <code>za</code> 居中，表语在后</td></tr></tbody></table>
+<p>主语与宾语在词形上不加格标记，位置是区分两者的唯一手段。名词与动词的区别靠词尾，句子成分的区别靠位置。</p>
+<h2 id="h19">5.2 双宾语序</h2>
+<p>动词带两个宾语时，紧跟在动词之后的是接受者，所给之物排在最后。次序固定，不靠介词区分。</p>
+<blockquote><p><code>no adadu do ino</code></p><p>我给你钱</p></blockquote>
+<p><code>no</code> 是 <code>n</code> 加 <code>o</code>，<code>do</code> 是 <code>d</code> 加 <code>o</code>，<code>adadu</code> 是词根 <code>adad</code> 加 <code>u</code>，<code>ino</code> 是词根 <code>in</code> 加 <code>o</code>。接受者在前，所给之物在后，两个宾语都不加标记。</p>
+<h2 id="h20">5.3 系词与表语</h2>
+<p>主系表用 <code>za</code> 连接。<code>za</code> 由词根 <code>z</code> 加 <code>a</code> 构成，归入其他语法词一类，不承担词汇意义，只把后面的表语接到前面的主语上。</p>
+<p>表语一律取形容词形式，末尾为 <code>i</code>。名词若要充当表语，先按形容词处理再加上 <code>i</code>，位置仍落在 <code>za</code> 之后。</p>
+<p>句子写成 S、<code>za</code>、P 三段的顺序，表语紧跟在 <code>za</code> 后，中间不插别的成分。</p>
+<h2 id="h21">5.4 属格</h2>
+<p>名词的属格由两步叠成：先加 <code>o</code> 名词化，再加 <code>i</code> 形容词化，合起来就是属格后缀 <code>-oi</code>。<code>nin</code> 加 <code>o</code> 再加 <code>i</code> 得 <code>ninoi</code>，表示人的。</p>
+<p>代词作定语时只加 <code>i</code> 一步，不必先名词化；单独充当主语或宾语时要落到名词上，在 <code>i</code> 之后再接 <code>o</code>，末端为 <code>o</code> 的才是名词。前一列像英语的 my，后一列像 mine。三个人称代词与两个指示词都有后一列。</p>
+<table><thead><tr><th>词根</th><th>作定语</th><th>单独用</th><th>释义</th></tr></thead><tbody><tr><td><code>n</code> 我</td><td><code>ni</code></td><td><code>nio</code></td><td>我的；我的那个</td></tr><tr><td><code>d</code> 你</td><td><code>di</code></td><td><code>dio</code></td><td>你的；你的那个</td></tr><tr><td><code>el</code> 他</td><td><code>eli</code></td><td><code>elio</code></td><td>他的；他的那个</td></tr><tr><td><code>ziz</code> 这</td><td><code>zizi</code></td><td><code>zizio</code></td><td>这的；这的东西</td></tr><tr><td><code>ag</code> 那</td><td><code>agi</code></td><td><code>agio</code></td><td>那的；那的东西</td></tr></tbody></table>
+<blockquote><p><code>ni zogolo</code>　／　<code>nio za azuli</code></p><p>我的巧克力　／　我的是蓝的</p></blockquote>
+<p>作定语时，属格落地后仍是形容词，位置按修饰语处理，放在中心语之前；取名词性的 <code>nio</code> 则落在主语或宾语的位置上，不作修饰语。</p>
+<h2 id="h22">5.5 修饰语位置</h2>
+<p>修饰语一律放在被修饰的词之前，中心语在后。形容词修饰名词时置于名词之前，副词修饰动词时置于动词之前。</p>
+<blockquote><p><code>ni zogolo</code></p><p>我的巧克力</p></blockquote>
+<p><code>ni</code> 是代词 <code>n</code> 加 <code>i</code> 得到的属格形式，在这里作 <code>zogolo</code> 的定语。修饰语不后置，中心语也不前置。</p>
+<h2 id="h23">5.6 多重修饰</h2>
+<p>修饰语不止一个时，从最左边两个词开始，先合成一块，这块结果再整体修饰右边的下一个词。中心语落在整串的末尾。</p>
+<blockquote><p><code>[(azuli wolozi) ninoi] nodo</code></p><p>蓝发人的母亲</p></blockquote>
+<p>括号只用来标出层次，书写时不写括号。层次由词序决定，一组一组向右收拢。</p>
+<table><thead><tr><th>片段</th><th>构成</th><th>意义</th></tr></thead><tbody><tr><td><code>azuli</code></td><td>词根 <code>azul</code> 加 <code>i</code></td><td>蓝的</td></tr><tr><td><code>wolozi</code></td><td>词根 <code>woloz</code> 加 <code>i</code></td><td>头发的</td></tr><tr><td><code>azuli wolozi</code></td><td>前一串合成一块</td><td>蓝色的头发</td></tr><tr><td><code>ninoi</code></td><td>词根 <code>nin</code> 加 <code>o</code> 再加 <code>i</code></td><td>人的</td></tr><tr><td><code>azuli wolozi ninoi</code></td><td>前一块修饰 <code>ninoi</code></td><td>蓝头发的人的</td></tr><tr><td><code>nodo</code></td><td>词根 <code>nod</code> 加 <code>o</code></td><td>母亲</td></tr><tr><td><code>azuli wolozi ninoi nodo</code></td><td>前一块修饰 <code>nodo</code></td><td>蓝发人的母亲</td></tr></tbody></table>
+<h2 id="h24">5.7 并列</h2>
+<p>并列用连词 <code>e</code> 表示。判定分两步：先看 <code>e</code> 前面那个词的末元音，再往右找第一个末元音相同的词，这两个词各自带着自己的修饰语，组成一组并列。</p>
+<p><code>e</code> 是 <code>dode</code> 的缩写。<code>dode</code> 由词根 <code>dod</code>（和、与、跟）加 <code>e</code> 构成。同一种造法还有几个：词根 <code>leg</code>（或、要么）加 <code>e</code> 得 <code>lege</code>，词根 <code>genen</code>（也许）加 <code>e</code> 得 <code>genene</code>。这几个词占同一个位置，判定规则完全一样，只是意思由各自的词根决定：并列、选择、推测。</p>
+<p>前后两段的分界由此确定：前一段的修饰语在 <code>e</code> 左侧，后一段从 <code>e</code> 之后开始，一直延伸到那个同词性的词为止；并列结构整体再接后面的成分。</p>
+<blockquote><p><code>[ni zogolo] e [azuli wolozi ninoi nodo] zezu</code></p><p>我的巧克力和蓝发人的母亲说</p></blockquote>
+<p><code>e</code> 前面是 <code>zogolo</code>，末元音 <code>o</code>；往右第一个末元音也是 <code>o</code> 的词是 <code>nodo</code>。于是 <code>ni zogolo</code> 与 <code>azuli wolozi ninoi nodo</code> 并列，两组同为名词性成分，合起来作 <code>zezu</code> 的主语。</p>
+<p>括号只是标出并列的两段，书写时不写。</p>
+<p>并列三项以上时，每多一项就要多写一个 <code>e</code>，一个 <code>e</code> 只连两项。每个 <code>e</code> 的判定与前一条相同，都以它前一项的末元音为准，往右找第一个末元音相同的词。</p>
+<blockquote><p><code>ni e di e eli zezo za egidi</code></p><p>我的、你的和她的语言是相同的</p></blockquote>
+<p>第一个 <code>e</code> 前面是 <code>ni</code>，末元音 <code>i</code>，往右第一个同样末元音的词是 <code>di</code>；第二个 <code>e</code> 前面是 <code>di</code>，往右第一个同样末元音的词是 <code>eli</code>。三项属格由此并成一组，共同修饰 <code>zezo</code>，后面接 <code>za</code> 与以 <code>i</code> 结尾的表语 <code>egidi</code>。</p>
+<p>只接到名词为止也一样：<code>ni e di e eli zezo</code>，我的、你的和他的语言。三个代词本身就是定语，不加 <code>o</code>，照样靠 <code>e</code> 并成一串。</p>
+<p>三项并列写成 <code>ni e di eli</code> 不行，那只能并两项，<code>eli</code> 会落空。</p>
+<h2 id="h25">5.8 修饰语的叠用与并列</h2>
+<p>两个末元音相同的修饰语并排修饰同一个中心语时，靠有没有 <code>e</code> 分辨两种排法。</p>
+<p>不加 <code>e</code>，就按多重修饰的办法逐层收拢：前一个修饰语先修饰后一个，合成一块再修饰中心语。</p>
+<blockquote><p><code>goli zezi nino</code></p><p>挺会使用语言的人</p></blockquote>
+<p><code>goli</code> 是好的，<code>zezi</code> 是语言的。前者先修饰后者，合成「擅长语言的」，再修饰 <code>nino</code> 人，整串读作挺会使用语言的人。程度只落在近的那一个修饰语上。</p>
+<p>加 <code>e</code>，两个修饰语就转为并列，各自直接修饰后面的中心语。判定仍用 5.7 那一条：以 <code>e</code> 前面那个词的末元音为准，往右找第一个末元音相同的词。</p>
+<blockquote><p><code>goli e zezui nino</code></p><p>好，又会说话的人</p></blockquote>
+<p><code>goli</code> 与 <code>zezui</code> 都以 <code>i</code> 收尾。中间加了 <code>e</code>，两者就是并列关系：一个说人好，一个说人会说话，两样都落在 <code>nino</code> 身上，没有谁修饰谁。</p>
+<h2 id="h26">5.9 情态动词</h2>
+<p>情态动词放在主语之后、主要动词之前，位置固定。带情态的句子仍按 SVO 排，只是主要动词前面多出一段。</p>
+<p>情态平时以 <code>i</code> 结尾。一句里有多个情态时，只有最后一个改用 <code>ai</code> 结尾，其余照旧用 <code>i</code>。<code>ai</code> 就是在 <code>i</code> 前面多叠一个 <code>a</code>，按词尾连用的规则，a 归其他语法词，i 归形容词与副词。</p>
+<table><thead><tr><th>句子</th><th>情态</th><th>意思</th></tr></thead><tbody><tr><td><code>no lai idu</code></td><td>一个情态，取 <code>ai</code></td><td>我不吃饭</td></tr><tr><td><code>no li genai idu</code></td><td>两个情态，前 <code>i</code> 后 <code>ai</code></td><td>我不可以吃饭</td></tr><tr><td><code>no genai idu</code></td><td>一个情态，取 <code>ai</code></td><td>我能吃饭</td></tr><tr><td><code>no geni lai idu</code></td><td>两个情态，前 <code>i</code> 后 <code>ai</code></td><td>我能不吃饭</td></tr></tbody></table>
+<p><code>no</code> 是 <code>n</code> 加 <code>o</code>，<code>idu</code> 是 <code>id</code> 加 <code>u</code>。否定情态由词根 <code>l</code> 构成，写作 <code>li</code>，落在末一个时写 <code>lai</code>；能愿情态由词根 <code>gen</code> 构成，写作 <code>geni</code>，落在末一个时写 <code>genai</code>。两者在词表里各占一条，互不借形。</p>
+<h2 id="h27">5.10 介词性形容词</h2>
+<p>词尾 <code>ei</code> 也构成形容词，表示前一个名词与后一个名词之间的关系：某个名词加上 <code>ei</code> 之后变成修饰语，去修饰它后面的中心语。与属格 <code>-oi</code> 的区别在于，<code>-oi</code> 说所属，<code>ei</code> 说所在。</p>
+<blockquote><p><code>ulidoi zuzo uwenei yezo</code></p><p>树上的叶子</p></blockquote>
+<table><thead><tr><th>片段</th><th>构成</th><th>意义</th></tr></thead><tbody><tr><td><code>ulidoi</code></td><td>词根 <code>ulid</code> 加 <code>o</code> 再加 <code>i</code></td><td>果子的</td></tr><tr><td><code>zuzo</code></td><td>词根 <code>zuz</code> 加 <code>o</code></td><td>树</td></tr><tr><td><code>ulidoi zuzo</code></td><td>前一块修饰 <code>zuzo</code></td><td>果子的树，即果树</td></tr><tr><td><code>uwenei</code></td><td>词根 <code>uwen</code> 加 <code>e</code> 再加 <code>i</code></td><td>在上面的</td></tr><tr><td><code>ulidoi zuzo uwenei</code></td><td>前两块合成一块，整体作定语</td><td>果树上面的</td></tr><tr><td><code>yezo</code></td><td>词根 <code>yez</code> 加 <code>o</code></td><td>叶子</td></tr></tbody></table>
+<p>加 <code>ei</code> 的那一段把前面的名词当作所在之处，所以 <code>uwenei</code> 读作在上面，<code>ulidoi zuzo uwenei</code> 整块充当一个形容词，修饰 <code>yezo</code>。按词尾连用的规则，e 归连词，i 归形容词，两段合成 <code>ei</code>。表示时间也一样用这个尾巴。</p>
+<blockquote><p><code>uwago igei idu</code></p><p>在早上时吃饭</p></blockquote>
+<p><code>uwago</code> 是早晨，<code>igei</code> 由词根 <code>ig</code>（时间、花费）加 <code>e</code> 再加 <code>i</code> 构成，表示在其中的某一时段，<code>idu</code> 是吃。时间名词加 <code>ei</code> 之后充当状语。</p>
+<p>只写一个 <code>ei</code> 也行，这时它单独就是一个像介词那样的词，意思是在。</p>
+<h2 id="h28">5.11 疑问</h2>
+<p>疑问用词根 <code>waz</code>。词尾决定它在句中的身份：<code>wazo</code> 是名词性的什么，<code>wazi</code> 是形容词性的什么，用来修饰后面的名词。</p>
+<p>问时间有两种写法。一种是 <code>wazo igei …</code>，<code>wazo</code> 作修饰语接在 <code>igei</code> 上，说的是什么时间的。另一种是 <code>wazi igo ei …</code>，<code>wazi</code> 修饰 <code>igo</code>（时间），后面再单独用 <code>ei</code> 表示在，说的是在哪个时间上。</p>
+<p>问人用 <code>wazi nino</code>：<code>wazi</code> 修饰 <code>nino</code>（人），什么人就是谁。</p>
+<table><thead><tr><th>写法</th><th>构成</th><th>意思</th></tr></thead><tbody><tr><td><code>wazo igei …</code></td><td><code>wazo</code> 修饰 <code>igei</code></td><td>在何时</td></tr><tr><td><code>wazi igo ei …</code></td><td><code>wazi</code> 修饰 <code>igo</code>，<code>ei</code> 表示在</td><td>在何时，换一种写法</td></tr><tr><td><code>wazi nino</code></td><td><code>wazi</code> 修饰 <code>nino</code></td><td>谁</td></tr></tbody></table>
+<h2 id="h29">5.12 一般疑问</h2>
+<p>不用疑问词的问法，在被问的那一部分后面加 <code>la</code>。<code>la</code> 的位置决定问的是哪一项：问谓语就放在谓语之后，问宾语就放在宾语之后，问主语就放在主语之后。</p>
+<table><thead><tr><th>写法</th><th>la 的位置</th><th>所问</th></tr></thead><tbody><tr><td><code>do idu la zogolo?</code></td><td>在谓语 <code>idu</code> 之后</td><td>你吃不吃巧克力</td></tr><tr><td><code>do idu zogolo la?</code></td><td>在宾语之后</td><td>你吃的是巧克力吗</td></tr><tr><td><code>do la idu zogolo?</code></td><td>在主语之后</td><td>是不是你吃巧克力</td></tr></tbody></table>
+<p><code>la</code> 之后照常接句子剩下的成分，句末用问号。它由词根 <code>l</code>（不、否）加 <code>a</code> 构成，与否定词同根，正如汉语的「吃不吃」把肯定与否定并在一处；作疑问标记时不表示否定。</p>
+<p>上一节讲的是带疑问词的问法，这节讲不带疑问词的问法，两者可以合在一个句子里用。</p>
+<h2 id="h30">5.13 句首连词</h2>
+<p>管句子与句子之间关系的连词放在句首，后面加一个逗号。<code>eg</code> 表示但是，取 <code>i</code> 结尾写作 <code>egi</code>。<code>zulan</code> 表示虽然，同样写作 <code>zulani</code>。</p>
+<p>多个连词可以连着写，每个后面各带一个逗号，逗号之后再接句子。</p>
+<blockquote><p><code>egi, …</code></p><p>但是，……</p><p><code>zulani, …, egi, …</code></p><p>虽然……，但是……</p></blockquote>
+<p>逗号只是书面上的分隔，不进入读音。它与 5.7 节的 <code>e</code> 分工不同：<code>e</code> 连的是同一层级里的两个成分，句首连词管的是两个句子之间的关系。</p>
+<h2 id="h31">5.14 复数</h2>
+<p>名词后面加 <code>ga</code> 表示复数。<code>ga</code> 是独立的词，由词根 <code>g</code>（多）加 <code>a</code> 构成，不与前面的名词连写。</p>
+<blockquote><p><code>no ga</code></p><p>我们</p></blockquote>
+<p><code>no</code> 是 <code>n</code> 加 <code>o</code>，后面接 <code>ga</code>。不加就是单数，要复数才加。</p>
+<p><code>ga</code> 跟在一个名词后面用，本身仍是一个词，不并入前一个词。</p>
+<h2 id="h32">5.15 祈使</h2>
+<p><code>wa</code> 放在谓语之前，把整句变成祈使句。谓语指动词连同它前面的状语，<code>wa</code> 落在这串的最左边。</p>
+<blockquote><p><code>wa goli idu</code></p><p>好好吃</p></blockquote>
+<p><code>goli</code> 是好的、好地，<code>idu</code> 是吃，两者合成谓语，<code>wa</code> 加在这串前面。</p>
+<p>语气由句末的标点决定：用感叹号是命令，用句号语气缓一些，接近请求或建议。</p>
+<table><thead><tr><th>写法</th><th>意思</th></tr></thead><tbody><tr><td><code>wa idu!</code></td><td>吃！</td></tr><tr><td><code>wa goli idu!</code></td><td>好好吃！</td></tr><tr><td><code>wa idu.</code></td><td>吃吧。</td></tr><tr><td><code>wa adu.</code></td><td>来吧。</td></tr></tbody></table>
+<p><code>wa</code> 是固定的语法词，与 <code>e</code>、<code>ei</code> 同类，不按词根加词尾拆解：w 只作音节开头用，a 是它的收尾元音。</p>
+<h2 id="h33">5.16 省略句</h2>
+<p>主语在上下文里已经明确时可以整个省去，剩下的部分照基本语序排，词序不变，也不留占位词。省去主语后的句型记作 V、VO、VOO 与 <code>za</code> 加表语四种。</p>
+<table><thead><tr><th>句型</th><th>例</th><th>意思</th></tr></thead><tbody><tr><td>V</td><td><code>adu</code></td><td>来。</td></tr><tr><td>V</td><td><code>wegu</code></td><td>跑。</td></tr><tr><td>VO</td><td><code>idu lizo</code></td><td>吃饭。</td></tr><tr><td>VOO</td><td><code>adadu do ino</code></td><td>给你钱。</td></tr><tr><td>za+P</td><td><code>za goli</code></td><td>是好的。</td></tr><tr><td>za+P</td><td><code>za odi</code></td><td>是新的。</td></tr></tbody></table>
+<p>省去哪一项由上下文决定：祈使句里省去的通常是你，答话里省去的是刚提过的那一项。上一节的祈使句就是省去主语的 V 句，<code>wa</code> 加在谓语之前，其余排法与此处相同。</p>
+<h2 id="h34">5.17 倒装</h2>
+<p>句首加 <code>ya</code>，整句改为被动：动作的承受者提到前面，施事者退到句末，动词紧挨在施事者之前。原来跟在动词后面的成分按相反次序排，<code>ya</code> 之后依次是宾语、动词、主语。</p>
+<table><thead><tr><th>主动</th><th>被动</th><th>例</th><th>意思</th></tr></thead><tbody><tr><td><code>SV</code></td><td><code>ya V S</code></td><td><code>ya wegu dogo</code></td><td>跑的是狗。</td></tr><tr><td><code>SVO</code></td><td><code>ya O V S</code></td><td><code>ya lizo idu no</code></td><td>饭被我吃。</td></tr><tr><td><code>SVOO</code></td><td><code>ya O2 O1 V S</code></td><td><code>ya ino do adadu no</code></td><td>钱被我给你。</td></tr><tr><td><code>S za P</code></td><td><code>ya P za S</code></td><td><code>ya goli za zizi nino</code></td><td>好的是这个人。</td></tr></tbody></table>
+<p>上一节的主语省略在被动句里照样用。省去施事者后，<code>ya</code> 之后只留宾语与动词：<code>ya lizo idu</code>，饭被吃掉。</p>
+<p>祈使句里 <code>wa</code> 仍紧贴动词，位置在 <code>ya</code> 之后、动词之前：<code>ya wa idu lizo</code>，把这饭吃了。双宾语的被动祈使照此排，作 <code>ya wa O2 O1 V</code>。</p>
+<p><code>ya</code> 与 <code>wa</code> 同类，都是固定的语法词，不按词根加词尾拆解。</p>
+<hr>
+<h1 id="h35">6 数词</h1>
+<p>多位数按位排列，位与位之间用 <code>a</code> 连接：除末位以外，每个数位都以 <code>a</code> 结尾。 末位的词尾按整个数在句中充当的成分来定。作名词时用 <code>o</code>，修饰名词时用 <code>i</code>。所以十一读作 <code>wana wano</code>，而十一个水果写作 <code>wana wani ulido</code>。</p>
+<table><thead><tr><th>写法</th><th>构成</th><th>意思</th></tr></thead><tbody><tr><td><code>wana wano</code></td><td><code>wan</code> 加 <code>a</code>，再 <code>wan</code> 加 <code>o</code></td><td>十一</td></tr><tr><td><code>wana wani ulido</code></td><td><code>wan</code> 加 <code>a</code>，再 <code>wan</code> 加 <code>i</code>，接 <code>ulid</code> 加 <code>o</code></td><td>十一个水果</td></tr></tbody></table>
+<p>位数越多，<code>a</code> 越多，按位逐段展开，最后一段才换成真正的词性词尾。</p>
+<hr>
+<h1 id="h36">7 书写</h1>
+<h2 id="h37">7.1 字母范围</h2>
+<p>正文只用 12 个字母，一律小写。字母表里没有 p、b、c、f、h、m、t、k、s、v 这些形状，出现即判为误写。</p>
+<h2 id="h38">7.2 清音纠正</h2>
+<p>手误常把浊音写成清音。录入时按三对自动纠正：<code>t</code> 改成 <code>d</code>，<code>k</code> 改成 <code>g</code>，<code>s</code> 改成 <code>z</code>。例如 <code>zogot</code> 改正为 <code>zogod</code>。</p>
+<p>纠正之后仍要满足形状与末辅音的要求。<code>tsan</code> 改正为 <code>dzan</code> 后两个辅音相邻，仍然不合法，需要另改。</p>
+<h2 id="h39">7.3 外来语</h2>
+<p>外来语使用规定音系，并且必须符合音节要求，全部大写。</p>
+<hr>
+<h1 id="h40">8 例句</h1>
+<p>这节把前面各节的规则排成句子。句中每个词都能在词表里查到词根，词尾的取法按第 4 节，语序与修饰语的位置按第 5 节，数字的写法按第 6 节。句末的句号只用于书写。</p>
+<h2 id="h41">8.1 基本语序</h2>
+<p>主语在前，动词在后，宾语跟在动词之后。不及物句只有两项。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no idulu</code></td><td>我睡觉。</td></tr><tr><td><code>do idu lizo</code></td><td>你吃饭。</td></tr><tr><td><code>elo ganu nilo</code></td><td>他看水。</td></tr><tr><td><code>dogo wegu</code></td><td>狗跑。</td></tr><tr><td><code>no adu</code></td><td>我来。</td></tr><tr><td><code>do igugu gazogo</code></td><td>你回家。</td></tr></tbody></table>
+<h2 id="h42">8.2 双宾语</h2>
+<p>动词后先接接受者，所给之物排在最后。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no adadu do ino</code></td><td>我给你钱。</td></tr><tr><td><code>elo adadu no gido</code></td><td>他给我书。</td></tr><tr><td><code>do adadu el ulido</code></td><td>你给他水果。</td></tr></tbody></table>
+<h2 id="h43">8.3 系词</h2>
+<p><code>za</code> 居中，表语以 <code>i</code> 收尾。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>zizi nino za goli</code></td><td>这个人是好的。</td></tr><tr><td><code>zogolo za goli</code></td><td>巧克力是好的。</td></tr><tr><td><code>zizi gazogo za odi</code></td><td>这个家是新的。</td></tr><tr><td><code>ni gido za gadini</code></td><td>我的书是旧的。</td></tr></tbody></table>
+<h2 id="h44">8.4 属格</h2>
+<p>名词加 <code>-oi</code>，代词只加 <code>i</code>。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>ni gazogo</code></td><td>我的家。</td></tr><tr><td><code>dozoi gido</code></td><td>女人的书。</td></tr><tr><td><code>ninoi zezo</code></td><td>人的语言。</td></tr><tr><td><code>eli dogo</code></td><td>他的狗。</td></tr><tr><td><code>nio za azuli</code></td><td>我的是蓝的。</td></tr><tr><td><code>zizio za odi</code></td><td>这个（东西）是新的。</td></tr></tbody></table>
+<h2 id="h45">8.5 修饰语位置</h2>
+<p>定语在名词之前，状语在动词之前。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>goli nino</code></td><td>好人。</td></tr><tr><td><code>odi gido</code></td><td>新书。</td></tr><tr><td><code>wigi gazogo</code></td><td>大房子。</td></tr><tr><td><code>zalidi wegu</code></td><td>快跑。</td></tr><tr><td><code>lenadi zezu</code></td><td>慢慢说。</td></tr></tbody></table>
+<h2 id="h46">8.6 多重修饰</h2>
+<p>从最左两个词开始合成一块，再整体向右修饰。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>wigi ledi ganado</code></td><td>大红色的花。</td></tr><tr><td><code>ni odi gido</code></td><td>我的新书。</td></tr></tbody></table>
+<h2 id="h47">8.7 并列</h2>
+<p><code>e</code> 前后各取末元音相同的一词，两项各自带自己的修饰语。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no e do idu lizo</code></td><td>我和你吃饭。</td></tr><tr><td><code>ledi e yeli ganado</code></td><td>红的花和黄的花。</td></tr><tr><td><code>dogo e gazino wegu</code></td><td>狗和猫跑。</td></tr><tr><td><code>no dode do idu lizo</code></td><td>我和你吃饭（写全）。</td></tr><tr><td><code>no lege do idu lizo</code></td><td>我或你吃饭。</td></tr></tbody></table>
+<h2 id="h48">8.8 情态</h2>
+<p>情态在主语之后、主要动词之前。一个情态取 <code>ai</code>，多个情态只有末一个取 <code>ai</code>。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no wolai idu</code></td><td>我想吃。</td></tr><tr><td><code>elo wolai adu</code></td><td>他想来。</td></tr><tr><td><code>no genai wegu</code></td><td>我能跑。</td></tr><tr><td><code>no geni lai wegu</code></td><td>我不能跑。</td></tr></tbody></table>
+<h2 id="h49">8.9 介词性形容词</h2>
+<p>名词加 <code>ei</code> 表示所在，位置在中心语之前。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no gazogoei idulu</code></td><td>我在家睡觉。</td></tr><tr><td><code>no golodoei wegu</code></td><td>我在城里跑。</td></tr><tr><td><code>niloei yudo</code></td><td>水里的鱼。</td></tr></tbody></table>
+<h2 id="h50">8.10 疑问</h2>
+<p><code>wazo</code> 问物，<code>wazi nino</code> 问人。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>do idu wazo</code></td><td>你吃什么？</td></tr><tr><td><code>wazi nino adu</code></td><td>谁来？</td></tr><tr><td><code>do ganu wazi nino</code></td><td>你看谁？</td></tr><tr><td><code>do idu la zogolo?</code></td><td>你吃不吃巧克力？</td></tr><tr><td><code>do idu zogolo la?</code></td><td>你吃的是巧克力吗？</td></tr><tr><td><code>do la idu zogolo?</code></td><td>是不是你吃巧克力？</td></tr></tbody></table>
+<h2 id="h51">8.11 祈使</h2>
+<p><code>wa</code> 在谓语之前，句末用感叹号是命令，用句号语气缓一些。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>wa idu!</code></td><td>吃！</td></tr><tr><td><code>wa goli idu!</code></td><td>好好吃！</td></tr><tr><td><code>wa idu.</code></td><td>吃吧。</td></tr><tr><td><code>wa adu.</code></td><td>来吧。</td></tr></tbody></table>
+<h2 id="h52">8.12 句首连词</h2>
+<p>连词在句首，后面带一个逗号，几个连词可以连用。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>egi, no adu</code></td><td>但是，我来。</td></tr><tr><td><code>zulani, alizu, egi, no adu</code></td><td>虽然下雨，但是我来。</td></tr></tbody></table>
+<h2 id="h53">8.13 复数</h2>
+<p>名词后面接独立的 <code>ga</code>，不加就是单数。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>no ga idulu</code></td><td>我们睡觉。</td></tr><tr><td><code>no ga ganu nilo</code></td><td>我们看水。</td></tr><tr><td><code>nino ga adu</code></td><td>人们来。</td></tr></tbody></table>
+<h2 id="h54">8.14 数词</h2>
+<p>除末位外每个数位以 <code>a</code> 结尾，末位按所修饰的词取词尾。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>zani ulido</code></td><td>三个水果。</td></tr><tr><td><code>wana zani ulido</code></td><td>十三个水果。</td></tr><tr><td><code>zana wano</code></td><td>三十一。</td></tr></tbody></table>
+<h2 id="h55">8.15 省略</h2>
+<p>省去主语，词序不变。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>adu</code></td><td>来。</td></tr><tr><td><code>idu lizo</code></td><td>吃饭。</td></tr><tr><td><code>adadu do ino</code></td><td>给你钱。</td></tr><tr><td><code>za goli</code></td><td>是好的。</td></tr></tbody></table>
+<h2 id="h56">8.16 倒装</h2>
+<p>句首加 <code>ya</code>，整句被动。</p>
+<table><thead><tr><th>例句</th><th>释义</th></tr></thead><tbody><tr><td><code>ya wegu dogo</code></td><td>跑的是狗。</td></tr><tr><td><code>ya lizo idu no</code></td><td>饭被我吃。</td></tr><tr><td><code>ya ino do adadu no</code></td><td>钱被我给你。</td></tr><tr><td><code>ya goli za zizi nino</code></td><td>好的是这个人。</td></tr><tr><td><code>ya wa idu lizo</code></td><td>把这饭吃了。</td></tr></tbody></table>
+<hr>
+<h1 id="h57">9 速查</h1>
+<table><thead><tr><th>项目</th><th>规则</th></tr></thead><tbody><tr><td>字母</td><td>12 个：元音 <code>i u e o a</code>，辅音 <code>d g z n l w y</code></td></tr><tr><td>音节</td><td>V 或 CV，不得以辅音收尾，共 38 个</td></tr><tr><td>禁例</td><td>yi 与 wu 不合法；词内相邻元音不得相同</td></tr><tr><td>词根</td><td>c、vc、cvc、vcvc、cvcvc 五种，必以辅音收尾，末位非 w、y</td></tr><tr><td>复合</td><td>不拼接两个词根，一个概念一个词根；并排的两个词根是两个词</td></tr><tr><td>词尾</td><td>元音串，从最左一个起逐个叠加，节数无上限</td></tr><tr><td>词性</td><td>看末元音：o 名，u 动，i 形副，e 连，a 其他</td></tr><tr><td>语序</td><td>主语在动词前，宾语在动词后，分 SV、SVO、SVOO 与主系表四种；双宾先接受者后所给之物</td></tr><tr><td>省略</td><td>主语可省，句型作 V、VO、VOO、<code>za</code> 加表语；词序不变，不留占位词</td></tr><tr><td>倒装</td><td>句首加 <code>ya</code>，整句被动：宾语提到前、施事退到末，作 <code>ya O V S</code>、<code>ya O2 O1 V S</code>、<code>ya P za S</code></td></tr><tr><td>系词</td><td><code>za</code> 由 <code>z</code> 加 <code>a</code> 构成，后面接以 <code>i</code> 结尾的表语</td></tr><tr><td>情态</td><td>放在主语后、动词前；多个情态只把最后一个改成 <code>ai</code> 结尾</td></tr><tr><td>修饰</td><td>定语与状语都在中心语之前，如 <code>ni zogolo</code></td></tr><tr><td>属格</td><td>名词用 <code>-oi</code>：先 <code>o</code> 后 <code>i</code>；代词作定语只加 <code>i</code>，单独充当名词时再接 <code>o</code>，如 <code>nio</code>、<code>zizio</code></td></tr><tr><td>复数</td><td>名词后接独立的 <code>ga</code>（<code>g</code> 加 <code>a</code>），如 <code>no ga</code> 我们</td></tr><tr><td>介形</td><td>名词加 <code>ei</code> 作修饰语，表示在或于；单写 <code>ei</code> 就是「在」</td></tr><tr><td>疑问</td><td>词根 <code>waz</code>：<code>wazo</code> 什么，<code>wazi</code> 什么样的；谁写作 <code>wazi nino</code></td></tr><tr><td>一般问</td><td>在被问的成分后加 <code>la</code>：谓语后、宾语后、主语后，位置决定问哪一项</td></tr><tr><td>祈使</td><td>谓语前加 <code>wa</code>；感叹号为命令，句号语气缓</td></tr><tr><td>数词</td><td>多位数字位间用 <code>a</code> 连接，末位词尾按用途取 <code>o</code> 或 <code>i</code></td></tr><tr><td>句首连</td><td>置于句首并带逗号，可连用，如 <code>zulani, …, egi, …</code></td></tr><tr><td>叠序</td><td>多重修饰从最左两个词开始合并，整块向右修饰，中心语在末尾</td></tr><tr><td>并列</td><td><code>e</code> 前后各取末元音相同的一词；多项并列一行一个 <code>e</code>；<code>e</code> 是 <code>dode</code> 的缩写，同法还有 <code>lege</code>、<code>genene</code></td></tr><tr><td>叠用</td><td>同级修饰语不加 <code>e</code> 则前一个修饰后一个，如 <code>goli zezi nino</code></td></tr><tr><td>修并</td><td>同级修饰语加 <code>e</code> 则并列，各管一个，如 <code>goli e zezui nino</code></td></tr><tr><td>切分</td><td>词末最后一个辅音右侧的全部元音属于词尾</td></tr><tr><td>拼接</td><td>词根末辅音借词尾首元音成一个音节</td></tr></tbody></table>
+<hr>
+<h1 id="h58">附录　词根的来源与分级</h1>
+<p>词根取自使用人口较多的语言，按其原词裁剪成这 12 个字母，再压成合法形状。每条词根记录一个来源语言，遇到多种语言都有近似形式时按下面的顺序取舍：</p>
+<p>英语　汉语　印地语　西班牙语　阿拉伯语　法语　孟加拉语　葡萄牙语　印度尼西亚语　乌尔都语　俄语　德语　日语</p>
+<p>级别记的是词形与原词的贴合程度。一级几乎没有改动，二级改动了若干字母，三级需要拼接或换音才成形。现有 478 条里，一级 313 条，二级 165 条，三级 0 条，未定 0 条。</p>
+<h2 id="h59">各语言的例词</h2>
+<p>下面每种语言举出一级词，并记出它依托的原词。词根与原词之间只保留部分字母，字母表以外的音按清音纠正换成 <code>d</code>、<code>g</code>、<code>z</code>。</p>
+<table><thead><tr><th>语言</th><th>词根</th><th>释义</th><th>原词</th></tr></thead><tbody><tr><td>英语</td><td><code>gaz</code></td><td>气体</td><td>gas</td></tr><tr><td>英语</td><td><code>dog</code></td><td>犬</td><td>dog</td></tr><tr><td>英语</td><td><code>lon</code></td><td>长</td><td>long</td></tr><tr><td>英语</td><td><code>ez</code></td><td>冰</td><td>ice</td></tr><tr><td>英语</td><td><code>dol</code></td><td>门</td><td>door</td></tr><tr><td>英语</td><td><code>zeden</code></td><td>句子</td><td>sentence</td></tr><tr><td>汉语</td><td><code>zan</code></td><td>三</td><td>三 sān</td></tr><tr><td>汉语</td><td><code>gan</code></td><td>看</td><td>看 kàn</td></tr><tr><td>汉语</td><td><code>zuz</code></td><td>树</td><td>树 shù</td></tr><tr><td>汉语</td><td><code>yez</code></td><td>叶</td><td>叶 yè</td></tr><tr><td>汉语</td><td><code>yud</code></td><td>鱼</td><td>鱼 yú</td></tr><tr><td>印地语</td><td><code>zudan</code></td><td>奶</td><td>दूध</td></tr><tr><td>印地语</td><td><code>nad</code></td><td>河</td><td>नदी</td></tr><tr><td>印地语</td><td><code>agal</code></td><td>如果</td><td>अगर</td></tr><tr><td>印地语</td><td><code>dez</code></td><td>国</td><td>देश</td></tr><tr><td>印地语</td><td><code>gal</code></td><td>黑</td><td>काला</td></tr><tr><td>西班牙语</td><td><code>idad</code></td><td>生命</td><td>vida</td></tr><tr><td>西班牙语</td><td><code>alen</code></td><td>沙</td><td>arena</td></tr><tr><td>西班牙语</td><td><code>zugal</code></td><td>玩</td><td>jugar</td></tr><tr><td>西班牙语</td><td><code>azul</code></td><td>蓝</td><td>azul</td></tr><tr><td>西班牙语</td><td><code>el</code></td><td>他</td><td>él</td></tr><tr><td>阿拉伯语</td><td><code>n</code></td><td>我</td><td>أنا</td></tr><tr><td>阿拉伯语</td><td><code>zag</code></td><td>小</td><td>صغير</td></tr><tr><td>阿拉伯语</td><td><code>yad</code></td><td>手</td><td>يد</td></tr><tr><td>阿拉伯语</td><td><code>gul</code></td><td>全</td><td>كل</td></tr><tr><td>阿拉伯语</td><td><code>lan</code></td><td>颜色</td><td>لون</td></tr><tr><td>阿拉伯语</td><td><code>galin</code></td><td>词语</td><td>كلمة</td></tr><tr><td>法语</td><td><code>dan</code></td><td>在</td><td>dans</td></tr><tr><td>法语</td><td><code>zolel</code></td><td>太阳</td><td>soleil</td></tr><tr><td>法语</td><td><code>zon</code></td><td>声音</td><td>son</td></tr><tr><td>法语</td><td><code>egal</code></td><td>平</td><td>égal</td></tr><tr><td>法语</td><td><code>did</code></td><td>神</td><td>dieu</td></tr><tr><td>孟加拉语</td><td><code>ul</code></td><td>比</td><td>তুলনা</td></tr><tr><td>孟加拉语</td><td><code>egag</code></td><td>学</td><td>শেখা</td></tr><tr><td>孟加拉语</td><td><code>odin</code></td><td>难</td><td>কঠিন</td></tr><tr><td>孟加拉语</td><td><code>zadad</code></td><td>真</td><td>সত্য</td></tr><tr><td>孟加拉语</td><td><code>edud</code></td><td>桥</td><td>সেতু</td></tr><tr><td>孟加拉语</td><td><code>wonod</code></td><td>字母</td><td>বর্ণটি</td></tr><tr><td>葡萄牙语</td><td><code>edez</code></td><td>渴</td><td>sede</td></tr><tr><td>葡萄牙语</td><td><code>ozez</code></td><td>甜</td><td>doce</td></tr><tr><td>葡萄牙语</td><td><code>ol</code></td><td>时</td><td>hora</td></tr><tr><td>葡萄牙语</td><td><code>lalag</code></td><td>宽</td><td>largo</td></tr><tr><td>葡萄牙语</td><td><code>on</code></td><td>男</td><td>homem</td></tr><tr><td>印度尼西亚语</td><td><code>gazin</code></td><td>猫</td><td>kucing</td></tr><tr><td>印度尼西亚语</td><td><code>ad</code></td><td>来</td><td>datang</td></tr><tr><td>印度尼西亚语</td><td><code>dagin</code></td><td>肉</td><td>daging</td></tr><tr><td>印度尼西亚语</td><td><code>agin</code></td><td>风</td><td>angin</td></tr><tr><td>印度尼西亚语</td><td><code>idul</code></td><td>睡</td><td>tidur</td></tr><tr><td>乌尔都语</td><td><code>dil</code></td><td>心</td><td>دل</td></tr><tr><td>乌尔都语</td><td><code>del</code></td><td>油</td><td>تیل</td></tr><tr><td>乌尔都语</td><td><code>zal</code></td><td>年</td><td>سال</td></tr><tr><td>乌尔都语</td><td><code>zidad</code></td><td>直</td><td>سیدھا</td></tr><tr><td>乌尔都语</td><td><code>logag</code></td><td>铁</td><td>لوہا</td></tr><tr><td>俄语</td><td><code>zen</code></td><td>土</td><td>земля</td></tr><tr><td>俄语</td><td><code>odez</code></td><td>父</td><td>отец</td></tr><tr><td>俄语</td><td><code>doz</code></td><td>女</td><td>дочь</td></tr><tr><td>俄语</td><td><code>lez</code></td><td>林</td><td>лес</td></tr><tr><td>俄语</td><td><code>den</code></td><td>日</td><td>день</td></tr><tr><td>德语</td><td><code>non</code></td><td>九</td><td>neun</td></tr><tr><td>德语</td><td><code>igel</code></td><td>虎</td><td>Tiger</td></tr><tr><td>德语</td><td><code>wagen</code></td><td>车</td><td>Wagen</td></tr><tr><td>德语</td><td><code>naz</code></td><td>湿</td><td>nass</td></tr><tr><td>德语</td><td><code>lel</code></td><td>空</td><td>leer</td></tr><tr><td>日语</td><td><code>uwen</code></td><td>上</td><td>上</td></tr><tr><td>日语</td><td><code>gud</code></td><td>问</td><td>聞く</td></tr><tr><td>日语</td><td><code>wazul</code></td><td>忘</td><td>忘れる</td></tr><tr><td>日语</td><td><code>igug</code></td><td>去</td><td>行く</td></tr><tr><td>日语</td><td><code>oyog</code></td><td>游</td><td>泳ぐ</td></tr></tbody></table>
+<p>这里只是抽样，每条语言各取数条一级词。全书完整的分级与来源，见随书附的《Zezo 词汇表》。</p>
+  </main>
+</div>
+<script>
+  const tocBtn = document.getElementById('tocBtn');
+  const tocNav = document.getElementById('toc');
+  tocBtn.addEventListener('click', () => tocNav.classList.toggle('open'));
+  tocNav.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A' && window.matchMedia('(max-width:900px)').matches) {
+      tocNav.classList.remove('open');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zezo 中正语 · 拆句</title>
+<style>
+  :root{--bg:#0B1116;--panel:#111A21;--line:#1E2B33;--txt:#E6EEF2;--dim:#7C8F9A;--ac:#00FFFF;--bad:#FF7B72}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .top{position:sticky;top:0;z-index:5;background:rgba(11,17,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto;padding:14px 22px}
+  .brand{font-size:18px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+  .brand i{font-style:normal;color:var(--ac)}
+  .stat{font-size:12px;color:var(--dim);font-family:"Cascadia Mono",Consolas,monospace;white-space:nowrap}
+  @media (max-width:660px){
+    .bar{padding:12px 14px;gap:10px}
+    .brand{font-size:16px}
+    .stat{font-size:11px}
+    .hide-sm{display:none}
+    .wrap{padding:14px 14px 60px}
+    textarea{font-size:16px}
+    .trans{font-size:19px}
+    table{font-size:12.5px}
+    td,th{padding:7px 6px}
+  }
+  .sp{flex:1}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 22px 70px}
+  textarea{width:100%;min-height:84px;resize:vertical;background:var(--panel);border:1px solid var(--line);
+    color:var(--txt);border-radius:10px;padding:14px 16px;font-size:18px;line-height:1.6;outline:none;
+    font-family:"Cascadia Mono",Consolas,"HarmonyOS Sans SC",monospace}
+  textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,255,255,.08)}
+  .ex{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+  .ex button{background:#132029;border:1px solid #1B3843;color:#BFE9EC;border-radius:999px;
+    padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:"Cascadia Mono",Consolas,monospace}
+  .ex button:hover{border-color:var(--ac)}
+  .sec{margin-top:22px}
+  .lbl{font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:8px}
+  .syntax{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #1B3843;background:#132029;color:#BFE9EC}
+  .pill.warn{border-color:#5A2E2E;background:#241618;color:#FFB4AE}
+  .trans{font-size:22px;line-height:1.65;padding:14px 16px;background:var(--panel);border-radius:10px;
+    border-left:3px solid var(--ac)}
+  .trans small{display:block;font-size:12px;color:var(--dim);margin-top:8px;letter-spacing:.02em;
+    font-family:"Cascadia Mono",Consolas,monospace}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  th{text-align:left;font-weight:700;font-size:12px;color:var(--dim);letter-spacing:.08em;
+    border-bottom:1px solid #2A3A44;padding:8px 10px}
+  td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+  .w{font-family:"Cascadia Mono",Consolas,monospace;font-size:15px;font-weight:700;color:var(--ac)}
+  .r{font-family:"Cascadia Mono",Consolas,monospace;color:#BFE9EC}
+  .t{font-family:"Cascadia Mono",Consolas,monospace;color:var(--dim)}
+  .role{color:#9FE9EF}
+  .bad{color:#FFB4AE}
+  .hint{color:var(--dim);font-size:12px;margin:8px 0 0;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar">
+  <span class="brand">Zezo <i>拆句</i></span>
+  <span class="stat">中正语 v46　·　478 条词根</span>
+  <span class="sp"></span>
+  <span class="stat hide-sm">边打边拆</span>
+</div></div>
+<div class="wrap">
+  <textarea id="in" spellcheck="false" placeholder="输入一个中正语句子，例如：no idu lizo"></textarea>
+  <div class="ex" id="ex"></div>
+  <p class="hint">词之间用空格分开，逗号作分句，句末标点带进直译。切分规则：词末最后一个辅音是词根与词尾的分界，其右的元音串全是词尾，词尾末元音定词性。</p>
+
+  <div class="sec"><div class="lbl">句式</div><div class="syntax" id="syn"></div></div>
+  <div class="sec"><div class="lbl">直译</div><div class="trans" id="tr">—</div></div>
+  <div class="sec"><div class="lbl">逐词拆解</div>
+    <table id="tb"><thead><tr><th>词</th><th>词根</th><th>词根义</th><th>词尾</th><th>词性</th><th>成分</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+<script>
+
+const DATA = {"yel": {"g": "黄、黄色、使变黄", "l": 1, "s": "cvc"}, "gag": {"g": "蛋糕、糕点", "l": 1, "s": "cvc"}, "nan": {"g": "软、柔软、使变软", "l": 1, "s": "cvc"}, "gid": {"g": "书、书本、文字记录", "l": 1, "s": "cvc"}, "zan": {"g": "三、三个", "l": 1, "s": "cvc"}, "lan": {"g": "颜色、色彩、上色", "l": 1, "s": "cvc"}, "zeg": {"g": "学科、科目、学问", "l": 1, "s": "cvc"}, "adig": {"g": "西瓜、瓜", "l": 1, "s": "vcvc"}, "nil": {"g": "水、水系、浇水、流动、游泳", "l": 1, "s": "cvc"}, "alol": {"g": "热、热度、变热", "l": 1, "s": "vcvc"}, "elun": {"g": "绿、绿色、未熟的", "l": 1, "s": "vcvc"}, "zen": {"g": "土、土地、土质", "l": 1, "s": "cvc"}, "idad": {"g": "生命、寿命、生机", "l": 1, "s": "vcvc"}, "zudan": {"g": "奶、乳汁、哺乳", "l": 1, "s": "cvcvc"}, "wel": {"g": "杯子、杯状物、一杯", "l": 2, "s": "cvc"}, "awed": {"g": "白、白色、空白的", "l": 1, "s": "vcvc"}, "dan": {"g": "在、位于、置身", "l": 1, "s": "cvc"}, "zon": {"g": "声音、响声、发声", "l": 1, "s": "cvc"}, "adel": {"g": "高、高度、高耸", "l": 1, "s": "vcvc"}, "an": {"g": "安全、平安、稳妥", "l": 1, "s": "vc"}, "azid": {"g": "筷子、夹取", "l": 1, "s": "vcvc"}, "n": {"g": "我、我的", "l": 1, "s": "c"}, "d": {"g": "你、你的", "l": 1, "s": "c"}, "nin": {"g": "人、人类、人们", "l": 1, "s": "cvc"}, "ogag": {"g": "音乐、乐曲、演奏", "l": 1, "s": "vcvc"}, "yaz": {"g": "八、八个", "l": 1, "s": "cvc"}, "ulid": {"g": "水果、果子", "l": 2, "s": "vcvc"}, "diz": {"g": "十、十个", "l": 1, "s": "cvc"}, "azug": {"g": "糖、糖块、含糖", "l": 1, "s": "vcvc"}, "azul": {"g": "蓝、蓝色、发蓝", "l": 1, "s": "vcvc"}, "el": {"g": "他、她、它", "l": 1, "s": "vc"}, "gezin": {"g": "开心、高兴、愉快", "l": 1, "s": "cvcvc"}, "uwen": {"g": "上、上面、向上的", "l": 1, "s": "vcvc"}, "zad": {"g": "七、七个", "l": 1, "s": "cvc"}, "gal": {"g": "黑、黑色、变黑", "l": 1, "s": "cvc"}, "gad": {"g": "四、四个", "l": 2, "s": "cvc"}, "wol": {"g": "想要、欲望、渴求", "l": 1, "s": "cvc"}, "lin": {"g": "五、五个", "l": 1, "s": "cvc"}, "udon": {"g": "面条、面食", "l": 1, "s": "vcvc"}, "ugig": {"g": "饼干、干粮", "l": 1, "s": "vcvc"}, "dul": {"g": "二、两个", "l": 2, "s": "cvc"}, "anog": {"g": "芒果、芒果树", "l": 1, "s": "vcvc"}, "odid": {"g": "面包、主食", "l": 1, "s": "vcvc"}, "wan": {"g": "一、一个、单一", "l": 1, "s": "cvc"}, "zig": {"g": "六、六个", "l": 1, "s": "cvc"}, "non": {"g": "九、九个", "l": 1, "s": "cvc"}, "onun": {"g": "动物、兽类", "l": 2, "s": "vcvc"}, "zoz": {"g": "桌子、台面、摆放", "l": 1, "s": "cvc"}, "guwiz": {"g": "柜子、柜、收纳", "l": 1, "s": "cvcvc"}, "gaz": {"g": "气体、气、冒气", "l": 1, "s": "cvc"}, "led": {"g": "红、红色、发红", "l": 2, "s": "cvc"}, "lon": {"g": "长、长度、延长", "l": 1, "s": "cvc"}, "olid": {"g": "固体、凝固、坚固", "l": 1, "s": "vcvc"}, "wal": {"g": "火、燃烧、火热的", "l": 2, "s": "cvc"}, "wed": {"g": "床、卧具、卧床", "l": 1, "s": "cvc"}, "wig": {"g": "大、巨大、放大", "l": 1, "s": "cvc"}, "owel": {"g": "建筑、楼栋、兴建", "l": 1, "s": "vcvc"}, "wiz": {"g": "桃子、桃树", "l": 2, "s": "cvc"}, "zez": {"g": "说、语言", "l": 1, "s": "cvc"}, "zogol": {"g": "巧克力、可可", "l": 1, "s": "cvcvc"}, "elod": {"g": "美丽、美、漂亮的", "l": 1, "s": "vcvc"}, "ziz": {"g": "这、这个、此", "l": 1, "s": "cvc"}, "ag": {"g": "那、那个、彼", "l": 1, "s": "vc"}, "waz": {"g": "什么、何物", "l": 1, "s": "cvc"}, "gul": {"g": "全、全部、整个", "l": 1, "s": "cvc"}, "wil": {"g": "每、每个、每逢", "l": 1, "s": "cvc"}, "odel": {"g": "别的、其他、另外的", "l": 1, "s": "vcvc"}, "odez": {"g": "父、父亲、长辈男性", "l": 1, "s": "vcvc"}, "nod": {"g": "母、母亲、长辈女性", "l": 2, "s": "cvc"}, "doz": {"g": "女、女性、女人", "l": 1, "s": "cvc"}, "gazog": {"g": "家、家庭、住所", "l": 1, "s": "cvcvc"}, "igag": {"g": "婚、结婚、婚姻", "l": 1, "s": "vcvc"}, "anig": {"g": "友、朋友、友好", "l": 2, "s": "vcvc"}, "wad": {"g": "邻、邻居、邻近", "l": 2, "s": "cvc"}, "anad": {"g": "孤、孤单、孤儿", "l": 1, "s": "vcvc"}, "nadad": {"g": "头、头部、顶端", "l": 2, "s": "cvcvc"}, "nug": {"g": "脸、面孔、面对", "l": 2, "s": "cvc"}, "olel": {"g": "耳、耳朵、耳状物", "l": 2, "s": "vcvc"}, "noz": {"g": "鼻、鼻子、嗅", "l": 1, "s": "cvc"}, "dud": {"g": "牙、牙齿、齿状物", "l": 1, "s": "cvc"}, "awan": {"g": "舌、舌头、舌状物", "l": 1, "s": "vcvc"}, "neg": {"g": "颈、脖子、颈部", "l": 1, "s": "cvc"}, "agud": {"g": "肩、肩膀、承担", "l": 1, "s": "vcvc"}, "yad": {"g": "手、手掌、用手", "l": 1, "s": "cvc"}, "lugag": {"g": "臂、胳膊、臂力", "l": 2, "s": "cvcvc"}, "anag": {"g": "腿、腿部、支撑", "l": 1, "s": "vcvc"}, "wod": {"g": "脚、足、底部", "l": 2, "s": "cvc"}, "zid": {"g": "指、手指、指点", "l": 1, "s": "cvc"}, "dil": {"g": "心、心脏、内心", "l": 1, "s": "cvc"}, "agul": {"g": "血、血液、流血", "l": 1, "s": "vcvc"}, "won": {"g": "骨、骨头、骨架", "l": 2, "s": "cvc"}, "gudiz": {"g": "皮、皮肤、皮革", "l": 2, "s": "cvcvc"}, "dagin": {"g": "肉、肌肉、肉体", "l": 1, "s": "cvcvc"}, "dinag": {"g": "脑、脑子、头脑", "l": 2, "s": "cvcvc"}, "nagen": {"g": "胃、胃口、消化", "l": 2, "s": "cvcvc"}, "ganal": {"g": "背、背部、忍受、背负", "l": 2, "s": "cvcvc"}, "walig": {"g": "腹、肚子、腹部", "l": 2, "s": "cvcvc"}, "lil": {"g": "力、力量、用力", "l": 1, "s": "cvc"}, "wodid": {"g": "身、身体、躯干", "l": 1, "s": "cvcvc"}, "zolel": {"g": "太阳、阳光、晒", "l": 1, "s": "cvcvc"}, "elan": {"g": "月、月亮、月份", "l": 1, "s": "vcvc"}, "idal": {"g": "星、星星、星光", "l": 1, "s": "vcvc"}, "yun": {"g": "云、云朵、多云", "l": 1, "s": "cvc"}, "agin": {"g": "风、刮风、风势", "l": 1, "s": "vcvc"}, "aliz": {"g": "雨、下雨、雨水", "l": 1, "s": "vcvc"}, "newed": {"g": "雪、下雪、雪片", "l": 2, "s": "cvcvc"}, "iz": {"g": "读、阅读、念", "l": 1, "s": "vc"}, "onel": {"g": "雷、打雷、雷声", "l": 1, "s": "vcvc"}, "layog": {"g": "闪电、闪光、打闪", "l": 2, "s": "cvcvc"}, "nad": {"g": "河、河流、流水", "l": 1, "s": "cvc"}, "lag": {"g": "湖、湖泊、湖水", "l": 1, "s": "cvc"}, "zagal": {"g": "海、海洋、大量", "l": 1, "s": "cvcvc"}, "wagal": {"g": "山、山岳、堆积", "l": 1, "s": "cvcvc"}, "gug": {"g": "谷、山谷、低地", "l": 1, "s": "cvc"}, "ulad": {"g": "岛、岛屿", "l": 2, "s": "vcvc"}, "lez": {"g": "林、树林、森林", "l": 1, "s": "cvc"}, "zuz": {"g": "树、树木、木", "l": 1, "s": "cvc"}, "ganad": {"g": "花、花朵、开花", "l": 1, "s": "cvcvc"}, "uzag": {"g": "草、青草、草地", "l": 1, "s": "vcvc"}, "yez": {"g": "叶、叶子、叶片", "l": 1, "s": "cvc"}, "lud": {"g": "根、根部、根源", "l": 2, "s": "cvc"}, "zenil": {"g": "种、种子、播种", "l": 2, "s": "cvcvc"}, "log": {"g": "石、石头、坚硬", "l": 2, "s": "cvc"}, "alen": {"g": "沙、沙子、沙地", "l": 1, "s": "vcvc"}, "idud": {"g": "泥、泥土、泥泞", "l": 1, "s": "vcvc"}, "un": {"g": "暗、黑暗、变暗", "l": 1, "s": "vc"}, "wogel": {"g": "鸟、鸟类", "l": 2, "s": "cvcvc"}, "yud": {"g": "鱼、鱼类、捕鱼", "l": 1, "s": "cvc"}, "wogag": {"g": "虫、虫子、昆虫", "l": 1, "s": "cvcvc"}, "dog": {"g": "犬、狗、犬类", "l": 1, "s": "cvc"}, "gazin": {"g": "猫、猫科", "l": 1, "s": "cvcvc"}, "ozad": {"g": "马、马匹、骑马", "l": 1, "s": "vcvc"}, "galud": {"g": "牛、公牛、牛类", "l": 2, "s": "cvcvc"}, "yan": {"g": "羊、绵羊、羊类", "l": 1, "s": "cvc"}, "zud": {"g": "猪、猪类", "l": 1, "s": "cvc"}, "dug": {"g": "鸭、鸭子", "l": 1, "s": "cvc"}, "zuwan": {"g": "蛇、蛇类、蜿蜒", "l": 2, "s": "cvcvc"}, "adid": {"g": "象、大象", "l": 1, "s": "vcvc"}, "igel": {"g": "虎、老虎", "l": 1, "s": "vcvc"}, "ozog": {"g": "熊、熊类", "l": 1, "s": "vcvc"}, "olen": {"g": "鹿、鹿类", "l": 1, "s": "vcvc"}, "awid": {"g": "兔、兔子", "l": 1, "s": "vcvc"}, "niz": {"g": "鼠、老鼠", "l": 1, "s": "cvc"}, "liz": {"g": "米、稻米、饭", "l": 2, "s": "cvc"}, "ayul": {"g": "菜、蔬菜、菜肴", "l": 1, "s": "vcvc"}, "elul": {"g": "蛋、鸡蛋、卵", "l": 1, "s": "vcvc"}, "nanag": {"g": "盐、盐粒、腌制", "l": 2, "s": "cvcvc"}, "del": {"g": "油、油脂、涂油", "l": 1, "s": "cvc"}, "alag": {"g": "酒、饮酒、酒气", "l": 2, "s": "vcvc"}, "zaz": {"g": "茶、茶水、喝茶", "l": 2, "s": "cvc"}, "uwez": {"g": "汤、汤水", "l": 1, "s": "vcvc"}, "wawol": {"g": "味、味道、尝", "l": 2, "s": "cvcvc"}, "ed": {"g": "饿、饥饿、饿感", "l": 1, "s": "vc"}, "edez": {"g": "渴、口渴、干渴", "l": 1, "s": "vcvc"}, "ozez": {"g": "甜、甜味、甜美", "l": 1, "s": "vcvc"}, "nul": {"g": "苦、苦味、痛苦", "l": 2, "s": "cvc"}, "zol": {"g": "酸、酸味、发酸", "l": 1, "s": "cvc"}, "lal": {"g": "辣、辣味、辛辣", "l": 1, "s": "cvc"}, "awag": {"g": "煮、烹、煮熟", "l": 1, "s": "vcvc"}, "zulil": {"g": "刀、小刀", "l": 2, "s": "cvcvc"}, "nez": {"g": "剑、长剑、劈", "l": 2, "s": "cvc"}, "wozil": {"g": "枪、火器、射击", "l": 2, "s": "cvcvc"}, "gon": {"g": "弓、弓箭", "l": 1, "s": "cvc"}, "alid": {"g": "绳、绳子、线", "l": 1, "s": "vcvc"}, "leded": {"g": "网、网子、捕捉", "l": 2, "s": "cvcvc"}, "dol": {"g": "门、门口、出入", "l": 1, "s": "cvc"}, "idon": {"g": "窗、窗户、透光", "l": 1, "s": "vcvc"}, "iziz": {"g": "椅、椅子", "l": 1, "s": "vcvc"}, "nizaz": {"g": "碗、碗具、盛", "l": 2, "s": "cvcvc"}, "wanel": {"g": "锅、锅具", "l": 2, "s": "cvcvc"}, "awil": {"g": "钥匙、开锁", "l": 1, "s": "vcvc"}, "ganed": {"g": "笔、笔具", "l": 2, "s": "cvcvc"}, "awel": {"g": "纸、纸张", "l": 1, "s": "vcvc"}, "ozag": {"g": "衣、衣物", "l": 1, "s": "vcvc"}, "zawad": {"g": "鞋、鞋子", "l": 2, "s": "cvcvc"}, "owil": {"g": "帽、帽子", "l": 1, "s": "vcvc"}, "wagen": {"g": "车、车辆、乘车", "l": 1, "s": "cvcvc"}, "walag": {"g": "船、船只、航行", "l": 2, "s": "cvcvc"}, "edud": {"g": "桥、桥梁、连接", "l": 1, "s": "vcvc"}, "naluz": {"g": "外、外部、外面的", "l": 2, "s": "cvcvc"}, "eled": {"g": "前、前面、往前", "l": 1, "s": "vcvc"}, "azal": {"g": "左、左边", "l": 1, "s": "vcvc"}, "lid": {"g": "右、右边", "l": 2, "s": "cvc"}, "wawag": {"g": "下、下面、往下", "l": 1, "s": "cvcvc"}, "idel": {"g": "中、中央、里面", "l": 1, "s": "vcvc"}, "god": {"g": "旁、旁边、侧面", "l": 1, "s": "cvc"}, "egad": {"g": "近、接近、附近", "l": 1, "s": "vcvc"}, "egoz": {"g": "远、遥远、远处", "l": 1, "s": "vcvc"}, "inal": {"g": "边、边缘、界限", "l": 1, "s": "vcvc"}, "ug": {"g": "处、地方、位置", "l": 1, "s": "vc"}, "dinul": {"g": "东、东方", "l": 2, "s": "cvcvc"}, "den": {"g": "日、天、白天", "l": 1, "s": "cvc"}, "nalan": {"g": "夜、夜晚、夜里", "l": 2, "s": "cvcvc"}, "zal": {"g": "年、年份", "l": 1, "s": "cvc"}, "woz": {"g": "周、星期", "l": 1, "s": "cvc"}, "ol": {"g": "时、小时、时刻", "l": 1, "s": "vc"}, "agol": {"g": "现在、当下、此刻", "l": 2, "s": "vcvc"}, "nugaz": {"g": "过去、以前、从前", "l": 2, "s": "cvcvc"}, "wodul": {"g": "未来、将来", "l": 2, "s": "cvcvc"}, "uwag": {"g": "早、早晨、提早", "l": 1, "s": "vcvc"}, "lad": {"g": "晚、晚上、迟", "l": 1, "s": "cvc"}, "izon": {"g": "季、季节", "l": 1, "s": "vcvc"}, "yon": {"g": "永远、永久、一直", "l": 1, "s": "cvc"}, "nazad": {"g": "开始、开端、起始、先天的", "l": 2, "s": "cvcvc"}, "onez": {"g": "结束、末尾、终结", "l": 1, "s": "vcvc"}, "g": {"g": "多、增多（ga为复数）", "l": 1, "s": "c"}, "galil": {"g": "少、少量、减少", "l": 2, "s": "cvcvc"}, "wazag": {"g": "双、一对、成双、结婚、连线、配对", "l": 1, "s": "cvcvc"}, "galid": {"g": "次、回、次数", "l": 1, "s": "cvcvc"}, "odog": {"g": "块、片、碎片", "l": 1, "s": "vcvc"}, "ziwal": {"g": "零、没有", "l": 2, "s": "cvcvc"}, "gun": {"g": "群、一堆、聚集", "l": 1, "s": "cvc"}, "zod": {"g": "数、计算、数数", "l": 1, "s": "cvc"}, "elug": {"g": "橙、橙色", "l": 1, "s": "vcvc"}, "nolad": {"g": "紫、紫色", "l": 2, "s": "cvcvc"}, "az": {"g": "灰、灰色、灰烬", "l": 1, "s": "vc"}, "nalon": {"g": "棕、棕色、褐色", "l": 2, "s": "cvcvc"}, "loz": {"g": "粉、粉色、粉末", "l": 2, "s": "cvc"}, "azen": {"g": "做、制作、干", "l": 1, "s": "vcvc"}, "adad": {"g": "给、给予、交给", "l": 1, "s": "vcvc"}, "enan": {"g": "拿、取、握住", "l": 1, "s": "vcvc"}, "wonel": {"g": "放、放置、摆放", "l": 1, "s": "cvcvc"}, "gan": {"g": "看、看见、注视、眼睛", "l": 1, "s": "cvc"}, "izen": {"g": "听、听见、倾听", "l": 1, "s": "vcvc"}, "gud": {"g": "问、询问", "l": 1, "s": "cvc"}, "dad": {"g": "答、回答、回应", "l": 1, "s": "cvc"}, "dag": {"g": "知道、懂、明白", "l": 1, "s": "cvc"}, "nen": {"g": "记、记住、记忆", "l": 2, "s": "cvc"}, "wazul": {"g": "忘、忘记、遗忘", "l": 1, "s": "cvcvc"}, "id": {"g": "吃、食物、吃掉", "l": 1, "s": "vc"}, "ewel": {"g": "喝、饮、饮用", "l": 1, "s": "vcvc"}, "idul": {"g": "睡、睡觉、入睡", "l": 1, "s": "vcvc"}, "wag": {"g": "醒、醒来、清醒", "l": 1, "s": "cvc"}, "wigal": {"g": "站、站立、立起", "l": 2, "s": "cvcvc"}, "ud": {"g": "坐、坐下、坐着", "l": 1, "s": "vc"}, "wog": {"g": "走、行走、步行", "l": 2, "s": "cvc"}, "weg": {"g": "跑、奔跑、快走", "l": 1, "s": "cvc"}, "ad": {"g": "来、到来、过来", "l": 1, "s": "vc"}, "igug": {"g": "去、前往", "l": 1, "s": "vcvc"}, "zulug": {"g": "回、返回、回来", "l": 2, "s": "cvcvc"}, "en": {"g": "进、进入、进去", "l": 1, "s": "vc"}, "zalil": {"g": "出、出去、离开", "l": 1, "s": "cvcvc"}, "wolal": {"g": "飞、飞行、飘", "l": 2, "s": "cvcvc"}, "oyog": {"g": "游、游泳、漂浮", "l": 1, "s": "vcvc"}, "zodel": {"g": "跳、跳跃、蹦", "l": 1, "s": "cvcvc"}, "gog": {"g": "抓、抓住、握", "l": 2, "s": "cvc"}, "dilal": {"g": "拉、拖、牵引", "l": 2, "s": "cvcvc"}, "uz": {"g": "推、推动、推开", "l": 1, "s": "vc"}, "nalal": {"g": "打、击打、敲", "l": 2, "s": "cvcvc"}, "gadal": {"g": "杀、杀死、宰", "l": 2, "s": "cvcvc"}, "gil": {"g": "切、切开、割", "l": 2, "s": "cvc"}, "lawel": {"g": "洗、洗涤、清洗", "l": 2, "s": "cvcvc"}, "awiz": {"g": "穿、穿上、穿着", "l": 1, "s": "vcvc"}, "owen": {"g": "开、打开、开启", "l": 1, "s": "vcvc"}, "wanad": {"g": "关、关闭、合上", "l": 1, "s": "cvcvc"}, "uwid": {"g": "买、购买、采买", "l": 1, "s": "vcvc"}, "uwal": {"g": "卖、出售、卖出", "l": 1, "s": "vcvc"}, "udal": {"g": "借、借用、借入", "l": 1, "s": "vcvc"}, "zed": {"g": "送、送出、寄", "l": 1, "s": "cvc"}, "uzid": {"g": "教、教导、教学", "l": 2, "s": "vcvc"}, "egag": {"g": "学、学习、学会", "l": 1, "s": "vcvc"}, "ez": {"g": "冰、结冰、冰冷", "l": 1, "s": "vc"}, "izad": {"g": "写、书写、写字", "l": 1, "s": "vcvc"}, "ezin": {"g": "画、图画、图形", "l": 1, "s": "vcvc"}, "udad": {"g": "唱、歌唱、唱歌", "l": 1, "s": "vcvc"}, "lagaz": {"g": "舞、跳舞、舞蹈", "l": 2, "s": "cvcvc"}, "agig": {"g": "笑、发笑、笑容", "l": 1, "s": "vcvc"}, "lonad": {"g": "哭、哭泣、流泪", "l": 2, "s": "cvcvc"}, "nolel": {"g": "死、死亡、死去", "l": 2, "s": "cvcvc"}, "inan": {"g": "活、活着、生存", "l": 1, "s": "vcvc"}, "anal": {"g": "爱、喜爱、爱情", "l": 2, "s": "vcvc"}, "gazen": {"g": "恨、憎恨、仇恨", "l": 1, "s": "cvcvc"}, "dal": {"g": "怕、害怕、恐惧", "l": 1, "s": "cvc"}, "ilud": {"g": "需要、必需、需求", "l": 2, "s": "vcvc"}, "gen": {"g": "能、会、可以", "l": 1, "s": "cvc"}, "dewel": {"g": "应当、应该", "l": 1, "s": "cvcvc"}, "oziz": {"g": "试、尝试、试验", "l": 1, "s": "vcvc"}, "wonog": {"g": "帮、帮助、帮忙", "l": 2, "s": "cvcvc"}, "alal": {"g": "耕、耕作、种地", "l": 1, "s": "vcvc"}, "ugez": {"g": "休息、歇、停歇", "l": 1, "s": "vcvc"}, "agan": {"g": "住、居住、住在", "l": 1, "s": "vcvc"}, "adil": {"g": "建、建造、盖", "l": 1, "s": "vcvc"}, "odod": {"g": "破、破碎、损坏", "l": 1, "s": "vcvc"}, "azad": {"g": "找、寻找、找到", "l": 1, "s": "vcvc"}, "wagad": {"g": "失、失去、丢失", "l": 2, "s": "cvcvc"}, "adal": {"g": "换、交换、更换", "l": 1, "s": "vcvc"}, "gazel": {"g": "藏、藏起、隐藏", "l": 2, "s": "cvcvc"}, "nezel": {"g": "测、测量、量", "l": 2, "s": "cvcvc"}, "ul": {"g": "比、比较、对比、更加", "l": 1, "s": "vc"}, "leg": {"g": "选、选择、挑选、二者其一的“或”、要么", "l": 1, "s": "cvc"}, "din": {"g": "决定、定下、决断", "l": 1, "s": "cvc"}, "zanag": {"g": "允许、准许、同意", "l": 2, "s": "cvcvc"}, "negal": {"g": "拒绝、回绝", "l": 1, "s": "cvcvc"}, "nanol": {"g": "保护、守护、护", "l": 2, "s": "cvcvc"}, "ugun": {"g": "罚、惩罚、处罚", "l": 1, "s": "vcvc"}, "logal": {"g": "求、请求、恳求", "l": 2, "s": "cvcvc"}, "zug": {"g": "感谢、致谢", "l": 1, "s": "cvc"}, "zugal": {"g": "玩、玩耍、游戏", "l": 1, "s": "cvcvc"}, "diwid": {"g": "分、分开、划分", "l": 2, "s": "cvcvc"}, "unil": {"g": "合、合并、合起来", "l": 1, "s": "vcvc"}, "gol": {"g": "好、良好", "l": 1, "s": "cvc"}, "ulug": {"g": "坏、糟糕", "l": 2, "s": "vcvc"}, "od": {"g": "新、新的、新鲜", "l": 1, "s": "vc"}, "gadin": {"g": "旧、旧的、陈旧", "l": 2, "s": "cvcvc"}, "zalid": {"g": "快、迅速、快点", "l": 2, "s": "cvcvc"}, "gawid": {"g": "强、强大、有力", "l": 2, "s": "cvcvc"}, "lenag": {"g": "弱、虚弱、无力", "l": 2, "s": "cvcvc"}, "galad": {"g": "硬、坚硬、变硬", "l": 2, "s": "cvcvc"}, "gagun": {"g": "干、干燥、干枯", "l": 2, "s": "cvcvc"}, "naz": {"g": "湿、潮湿、弄湿", "l": 1, "s": "cvc"}, "len": {"g": "冷、寒冷、变冷", "l": 1, "s": "cvc"}, "iyog": {"g": "净、干净、清洁", "l": 1, "s": "vcvc"}, "azig": {"g": "脏、肮脏、污", "l": 1, "s": "vcvc"}, "lel": {"g": "空、空的、空出", "l": 1, "s": "cvc"}, "zadid": {"g": "亮、明亮、发亮", "l": 1, "s": "cvcvc"}, "ganig": {"g": "深、深度", "l": 2, "s": "cvcvc"}, "laz": {"g": "浅、浅的、浅显", "l": 2, "s": "cvc"}, "lalag": {"g": "宽、宽阔、宽度", "l": 1, "s": "cvcvc"}, "dayag": {"g": "窄、狭窄", "l": 2, "s": "cvcvc"}, "elad": {"g": "重、沉重、重量", "l": 1, "s": "vcvc"}, "lig": {"g": "轻、轻的、轻微", "l": 1, "s": "cvc"}, "onod": {"g": "圆、圆形、圆形物", "l": 1, "s": "vcvc"}, "zidad": {"g": "直、直的、笔直", "l": 1, "s": "cvcvc"}, "nag": {"g": "弯、弯曲、拐", "l": 2, "s": "cvc"}, "egal": {"g": "平、平坦、平稳", "l": 1, "s": "vcvc"}, "zel": {"g": "丑、难看、讨厌", "l": 1, "s": "cvc"}, "ugin": {"g": "重要、要紧", "l": 1, "s": "vcvc"}, "izid": {"g": "容易、简单", "l": 1, "s": "vcvc"}, "odin": {"g": "难、困难、艰难", "l": 1, "s": "vcvc"}, "zadad": {"g": "真、真的、真实", "l": 1, "s": "cvcvc"}, "aluz": {"g": "假、假的、虚假", "l": 1, "s": "vcvc"}, "egid": {"g": "同、相同、一样", "l": 1, "s": "vcvc"}, "welig": {"g": "险、危险、不安全", "l": 2, "s": "cvcvc"}, "genen": {"g": "也许、可能、或许、或", "l": 1, "s": "cvcvc"}, "udaz": {"g": "悲、悲伤、担忧", "l": 1, "s": "vcvc"}, "nud": {"g": "怒、愤怒、生气", "l": 1, "s": "cvc"}, "ziwag": {"g": "希望、盼望、愿望", "l": 2, "s": "cvcvc"}, "zagid": {"g": "惊、惊讶、吃惊", "l": 2, "s": "cvcvc"}, "gazug": {"g": "羞、害羞、羞愧", "l": 2, "s": "cvcvc"}, "welid": {"g": "信任、相信、信赖", "l": 2, "s": "cvcvc"}, "dudal": {"g": "怀疑、疑惑", "l": 1, "s": "cvcvc"}, "dawan": {"g": "累、疲劳、疲倦", "l": 1, "s": "cvcvc"}, "gonod": {"g": "舒服、舒适、惬意", "l": 2, "s": "cvcvc"}, "wizal": {"g": "奇怪、怪异、奇妙", "l": 2, "s": "cvcvc"}, "on": {"g": "男、男性、男人", "l": 1, "s": "vc"}, "enen": {"g": "敌、敌人、敌对", "l": 1, "s": "vcvc"}, "gin": {"g": "王、国王、首领", "l": 1, "s": "cvc"}, "dez": {"g": "国、国家、国土", "l": 1, "s": "cvc"}, "golod": {"g": "城、城市、城墙", "l": 2, "s": "cvcvc"}, "zuzan": {"g": "村、村庄、村落", "l": 2, "s": "cvcvc"}, "lod": {"g": "路、道路、街道", "l": 2, "s": "cvc"}, "inog": {"g": "市、市场、商店", "l": 1, "s": "vcvc"}, "in": {"g": "钱、货币、金钱", "l": 1, "s": "vc"}, "anan": {"g": "和平、平安、和睦", "l": 1, "s": "vcvc"}, "alin": {"g": "习俗、风俗、惯例", "l": 1, "s": "vcvc"}, "did": {"g": "神、神灵、神圣", "l": 1, "s": "cvc"}, "anud": {"g": "鬼、鬼怪、幽灵", "l": 1, "s": "vcvc"}, "wazaz": {"g": "话语、言论", "l": 2, "s": "cvcvc"}, "uziz": {"g": "故事、传说", "l": 1, "s": "vcvc"}, "legal": {"g": "礼物、礼品", "l": 2, "s": "cvcvc"}, "ewaz": {"g": "自由、自在", "l": 1, "s": "vcvc"}, "lul": {"g": "规则、规矩、规定", "l": 1, "s": "cvc"}, "daniz": {"g": "礼貌、礼节", "l": 2, "s": "cvcvc"}, "nizan": {"g": "记号、标记、做记号", "l": 1, "s": "cvcvc"}, "iyad": {"g": "灯、灯火、照明", "l": 1, "s": "vcvc"}, "logag": {"g": "铁、铁器", "l": 1, "s": "cvcvc"}, "owad": {"g": "药、药物、用药", "l": 1, "s": "vcvc"}, "l": {"g": "不、否、不是", "l": 2, "s": "c"}, "dod": {"g": "和、与、跟", "l": 1, "s": "cvc"}, "eg": {"g": "但、但是、不过", "l": 1, "s": "vc"}, "wodon": {"g": "因为、理由、原因", "l": 2, "s": "cvcvc"}, "agal": {"g": "如果、假如、要是", "l": 1, "s": "vcvc"}, "oz": {"g": "很、非常、十分", "l": 2, "s": "vc"}, "walin": {"g": "最、极、顶", "l": 1, "s": "cvcvc"}, "yed": {"g": "也、同样", "l": 1, "s": "cvc"}, "ded": {"g": "所属、属于", "l": 1, "s": "cvc"}, "al": {"g": "有、拥有、存在", "l": 1, "s": "vc"}, "z": {"g": "是、为、作为", "l": 1, "s": "c"}, "delad": {"g": "使、让、叫", "l": 1, "s": "cvcvc"}, "zag": {"g": "小、小的、缩小", "l": 1, "s": "cvc"}, "dun": {"g": "短、短的、缩短", "l": 1, "s": "cvc"}, "nizog": {"g": "低、矮、降低", "l": 2, "s": "cvcvc"}, "genug": {"g": "胖、肥、发胖", "l": 2, "s": "cvcvc"}, "guluz": {"g": "瘦、瘦弱", "l": 2, "s": "cvcvc"}, "wagan": {"g": "方、方形、方正", "l": 2, "s": "cvcvc"}, "daz": {"g": "百、一百", "l": 2, "s": "cvc"}, "duz": {"g": "千、一千", "l": 2, "s": "cvc"}, "nid": {"g": "半、一半、半个", "l": 2, "s": "cvc"}, "enod": {"g": "满、充满、满的", "l": 1, "s": "vcvc"}, "guz": {"g": "只、仅仅、只有", "l": 2, "s": "cvc"}, "agen": {"g": "再、再次、又", "l": 1, "s": "vcvc"}, "nazig": {"g": "还、仍然、依旧", "l": 1, "s": "cvcvc"}, "nol": {"g": "更、更加、愈发", "l": 2, "s": "cvc"}, "zulan": {"g": "虽然、尽管", "l": 2, "s": "cvcvc"}, "ayel": {"g": "昨天、昨日", "l": 2, "s": "vcvc"}, "denan": {"g": "明天、明日", "l": 2, "s": "cvcvc"}, "zuden": {"g": "春、春天", "l": 1, "s": "cvcvc"}, "nezon": {"g": "屋、房屋、屋子", "l": 2, "s": "cvcvc"}, "dewal": {"g": "墙、墙壁", "l": 2, "s": "cvcvc"}, "ozig": {"g": "医院、医馆", "l": 2, "s": "vcvc"}, "uzad": {"g": "老师、教师、师傅", "l": 2, "s": "vcvc"}, "aned": {"g": "名字、名称、命名", "l": 1, "s": "vcvc"}, "wen": {"g": "问题、疑问", "l": 2, "s": "cvc"}, "agad": {"g": "意思、含义", "l": 1, "s": "vcvc"}, "nadel": {"g": "事情、事、事务", "l": 2, "s": "cvcvc"}, "ladod": {"g": "职业、工作、行业", "l": 2, "s": "cvcvc"}, "gel": {"g": "战争、打仗", "l": 2, "s": "cvc"}, "ligon": {"g": "宗教、教门", "l": 2, "s": "cvcvc"}, "wolod": {"g": "世界、世间", "l": 2, "s": "cvcvc"}, "owog": {"g": "嘴、口", "l": 1, "s": "vcvc"}, "woloz": {"g": "头发、毛发", "l": 2, "s": "cvcvc"}, "dig": {"g": "病、疾病、生病", "l": 2, "s": "cvc"}, "widen": {"g": "后、后面、往后", "l": 2, "s": "cvcvc"}, "lenad": {"g": "慢、缓慢、慢点", "l": 2, "s": "cvcvc"}, "luz": {"g": "光、光亮、发光", "l": 1, "s": "cvc"}, "dagal": {"g": "所以、因此", "l": 2, "s": "cvcvc"}, "denag": {"g": "然后、接着", "l": 2, "s": "cvcvc"}, "dunad": {"g": "想、思考、认为", "l": 2, "s": "cvcvc"}, "don": {"g": "等、等待、等候", "l": 1, "s": "cvc"}, "zawal": {"g": "北、北方", "l": 2, "s": "cvcvc"}, "zul": {"g": "南、南方", "l": 2, "s": "cvc"}, "wez": {"g": "西、西方", "l": 2, "s": "cvc"}, "zalad": {"g": "咸、咸味", "l": 2, "s": "cvcvc"}, "ledel": {"g": "信、信件、消息", "l": 2, "s": "cvcvc"}, "ladag": {"g": "田、田地、农田", "l": 2, "s": "cvcvc"}, "ligen": {"g": "躺、躺下", "l": 2, "s": "cvcvc"}, "wid": {"g": "咬、咬住、啃", "l": 2, "s": "cvc"}, "gig": {"g": "踢、踹", "l": 2, "s": "cvc"}, "luwag": {"g": "洞、孔、洞穴", "l": 1, "s": "cvcvc"}, "elin": {"g": "镜子、镜", "l": 1, "s": "vcvc"}, "enig": {"g": "电线、电", "l": 1, "s": "vcvc"}, "godag": {"g": "箱子、箱、盒子", "l": 2, "s": "cvcvc"}, "galen": {"g": "花园、园子", "l": 2, "s": "cvcvc"}, "nidel": {"g": "针、针具", "l": 2, "s": "cvcvc"}, "ayug": {"g": "伞、雨伞", "l": 1, "s": "vcvc"}, "lun": {"g": "轮子、车轮、转", "l": 2, "s": "cvc"}, "ned": {"g": "办法、方法、手段", "l": 2, "s": "cvc"}, "lug": {"g": "机会、时机", "l": 2, "s": "cvc"}, "naded": {"g": "物质", "l": 2, "s": "cvcvc"}, "ig": {"g": "时间，花费", "l": 2, "s": "vc"}, "idig": {"g": "点、小数点", "l": 1, "s": "vcvc"}, "igid": {"g": "磁、磁性、吸磁", "l": 1, "s": "vcvc"}, "iyon": {"g": "离子、电离", "l": 2, "s": "vcvc"}, "godez": {"g": "方程、方程式、等式", "l": 2, "s": "cvcvc"}, "ilon": {"g": "理论、学说、原理", "l": 1, "s": "vcvc"}, "oyod": {"g": "应用、运用、采用", "l": 1, "s": "vcvc"}, "nezin": {"g": "机器、机械、装置", "l": 1, "s": "cvcvc"}, "odig": {"g": "程序、代码、步骤", "l": 1, "s": "vcvc"}, "og": {"g": "统计、统计量、汇总", "l": 1, "s": "vc"}, "uzed": {"g": "预测、预报、预言", "l": 1, "s": "vcvc"}, "digoz": {"g": "诊断、确诊", "l": 2, "s": "cvcvc"}, "zidud": {"g": "尺度、量度、规模", "l": 1, "s": "cvcvc"}, "dazid": {"g": "大气、大气层、气氛", "l": 1, "s": "cvcvc"}, "edel": {"g": "天气、天象", "l": 1, "s": "vcvc"}, "igod": {"g": "气候、气候带", "l": 1, "s": "vcvc"}, "egol": {"g": "相互、互相、彼此", "l": 2, "s": "vcvc"}, "ayod": {"g": "作用、效应、影响", "l": 1, "s": "vcvc"}, "aneg": {"g": "变化、改变、变动", "l": 1, "s": "vcvc"}, "edad": {"g": "目标、目的", "l": 1, "s": "vcvc"}, "ewen": {"g": "人生、生涯、一生", "l": 1, "s": "vcvc"}, "aged": {"g": "年龄、年纪、岁数", "l": 1, "s": "vcvc"}, "uzud": {"g": "着迷、入迷、迷恋", "l": 1, "s": "vcvc"}, "iwod": {"g": "类、类别、种类", "l": 1, "s": "vcvc"}, "lazad": {"g": "感、感觉、感受", "l": 1, "s": "cvcvc"}, "ledag": {"g": "爆炸、爆裂、炸开", "l": 2, "s": "cvcvc"}, "uned": {"g": "梦、梦境、做梦", "l": 1, "s": "vcvc"}, "lazid": {"g": "屎、排泄、恶心的", "l": 1, "s": "cvcvc"}, "izan": {"g": "预防、防御、盾牌", "l": 2, "s": "vcvc"}, "zazoz": {"g": "发酵、酵母、发霉的", "l": 2, "s": "cvcvc"}, "gizin": {"g": "猫、猫科", "l": 1, "s": "cvcvc"}, "il": {"g": "工具、用", "l": 2, "s": "vc"}, "godon": {"g": "果冻、凝胶、凝结", "l": 1, "s": "cvcvc"}, "zodid": {"g": "兄弟、姐妹、兄、弟、姐、妹", "l": 1, "s": "cvcvc"}, "zin": {"g": "性、色情的、杂交", "l": 1, "s": "cvc"}, "izud": {"g": "主义、想法、为纲领", "l": 1, "s": "vcvc"}, "galin": {"g": "词语", "l": 1, "s": "cvcvc"}, "zeden": {"g": "句子", "l": 1, "s": "cvcvc"}, "wonod": {"g": "字母", "l": 1, "s": "cvcvc"}};
+const V = 'iueoa';
+const isV = c => V.indexOf(c) >= 0;
+const POS = {o:'名词', u:'动词', i:'形／副', e:'连词', a:'其他语法词'};
+const MODAL_ROOTS = new Set(['gen','l','wol','dewel','dunad','ziwag','welid']);
+const DEMON = new Set(['ziz','ag']);
+const CONJ_HEAD = new Set(['eg','zulan']);
+const SPECIAL = {
+  'wa': {kind:'祈使标记', gloss:'（祈使）'},
+  'ya': {kind:'被动标记', gloss:'（被动）'},
+  'e':  {kind:'连词', gloss:'和'},
+  'ei': {kind:'介词', gloss:'在'},
+  'ga': {kind:'复数标记', gloss:'们'},
+  'la': {kind:'疑问标记', gloss:'（疑问）'},
+  'za': {kind:'系词', gloss:'是'}
+};
+const EX = ['no idu lizo', 'ya lizo idu no', 'zizi nino za goli', 'wa goli idu!',
+            'do idu la zogolo?', 'no ga idulu', 'no dode do idu lizo', 'no gazogoei idulu',
+            'egi, no adu', 'zulani, alizu, egi, no adu'];
+const PUNCT_END = /[,.!?;:，。！？；：]+$/;
+const firstGloss = g => (g || '').split(/[、，,；;]/)[0] || '?';
+
+function splitWord(w){
+  let cut = -1;
+  for (let i = w.length - 1; i >= 0; i--){ if (!isV(w[i])) { cut = i; break; } }
+  if (cut < 0) return {root:'', tail:w, noRoot:true};
+  return {root: w.slice(0, cut + 1), tail: w.slice(cut + 1)};
+}
+
+function analyseWord(raw){
+  const punct = (raw.match(PUNCT_END) || [''])[0];
+  const w = raw.replace(PUNCT_END, '');
+  if (!w) return null;
+  const low = w.toLowerCase();
+  const comma = /[,，]/.test(punct);
+  if (SPECIAL[low]){
+    const s = SPECIAL[low];
+    return {word:w, punct, comma, special:s.kind, root:'—', gloss:s.gloss,
+            tail:'—', pos:s.kind, role:'', conjHead:false};
+  }
+  const sp = splitWord(low);
+  if (sp.noRoot) return {word:w, punct, comma, bad:'没有辅音，切不出词根',
+                        root:'—', gloss:'?', tail:w, pos:'?', role:'', conjHead:false};
+  const info = DATA[sp.root];
+  const tail = sp.tail;
+  const last = tail ? tail[tail.length - 1] : '';
+  const pos = tail ? (POS[last] || '?') : '（无词尾）';
+  let note = '';
+  if (tail === 'oi') note = '属格';
+  else if (/ei$/.test(tail)) note = '所在';
+  else if (/ai$/.test(tail)) note = '情态';
+  return {word:w, punct, comma, root: sp.root, gloss: info ? firstGloss(info.g) : '?',
+          tail: tail || '—', pos, note, bad: info ? '' : '词表里没有这个词根',
+          modal: MODAL_ROOTS.has(sp.root) && /i$/.test(tail),
+          conjHead: comma && CONJ_HEAD.has(sp.root)};
+}
+
+function gl(w, ctx){
+  if (w.special){
+    if (w.special === '系词') return '是';
+    if (w.special === '介词') return '在';
+    if (w.special === '连词') return '和';
+    if (w.special === '复数标记') return '们';
+    return '';
+  }
+  const g = w.gloss;
+  if (w.root === 'waz') return w.tail === 'i' ? '什么样的' : '什么';
+  if (DEMON.has(w.root)) return g;
+  if (w.note === '属格') return g + '的';
+  if (w.note === '所在') return '在' + g;
+  if (w.modal) return g;
+  if (w.pos === '形／副'){
+    if (ctx === 'attr' || ctx === 'pred') return g + '的';
+    if (ctx === 'adv') return g === '好' ? '好好' : g + '地';
+  }
+  return g;
+}
+
+function markClause(cl, tags){
+  const body = cl.filter(w => !w.special && !w.conjHead);
+  const passive = cl.length && cl[0].special === '被动标记';
+  const has = k => cl.some(w => w.special === k);
+  if (has('祈使标记')) tags.add('祈使');
+  if (has('复数标记')) tags.add('复数');
+  if (has('疑问标记')) tags.add('疑问');
+  if (passive) tags.add('被动');
+
+  const cop = cl.findIndex(w => w.special === '系词');
+  if (cop >= 0){
+    tags.add('主系表');
+    cl.forEach((w, i) => {
+      if (w.special || w.conjHead) return;
+      if (i < cop) w.role = w.pos === '形／副' ? '定语' : '主语';
+      else if (i > cop) w.role = '表语';
+    });
+    return;
+  }
+  let vi = -1;
+  for (let i = 0; i < body.length; i++){
+    if (body[i].pos === '动词' && !body[i].modal){ vi = i; break; }
+  }
+  if (vi < 0){ tags.add('片段'); return; }
+  const verb = body[vi];
+  const left = body.slice(0, vi), right = body.slice(vi + 1);
+  verb.role = '谓语';
+  if (passive){
+    tags.add('被动句');
+    left.forEach((w, i) => w.role = i === 0 ? '宾语·所给之物' : '宾语·接受者');
+    right.forEach(w => w.role = '施事');
+    return;
+  }
+  tags.add(right.length === 0 ? '主谓' : (right.length === 1 ? '主谓宾' : '主谓双宾'));
+  left.forEach(w => w.role = w.modal ? '情态'
+      : (w.pos === '形／副' ? '状语'
+      : (w.pos === '连词' || w.special === '连词' ? '并列连词' : '主语')));
+  right.forEach((w, i) => w.role = right.length >= 2
+      ? (i === 0 ? '宾语·所给之物' : '宾语·接受者')
+      : (w.pos === '形／副' ? '宾语的定语' : '宾语'));
+  if (cl.some(w => w.special === '连词')) tags.add('并列');
+}
+
+function analyse(text){
+  const toks = text.trim() ? text.trim().split(/\s+/) : [];
+  const words = toks.map(analyseWord).filter(Boolean);
+  const tags = new Set(), errs = [];
+
+  const clauses = [];
+  let cur = [];
+  words.forEach(w => {
+    if (w.conjHead && cur.length){ clauses.push(cur); cur = []; }
+    cur.push(w);
+    if (w.comma && !w.conjHead){ clauses.push(cur); cur = []; }
+  });
+  if (cur.length) clauses.push(cur);
+  clauses.forEach(cl => markClause(cl, tags));
+  if (clauses.length > 1) tags.add(clauses.length + ' 个分句');
+  words.forEach(w => { if (w.conjHead) w.role = '句首连词'; });
+
+  let out = '';
+  if (words.length && words[0].special === '被动标记'){
+    const verb = words.find(w => w.role === '谓语');
+    const objs = words.filter(w => /^宾语/.test(w.role));
+    const subj = words.find(w => w.role === '施事');
+    out = gl(objs[0], 'obj') + '被' + (subj ? gl(subj, 'subj') : '人')
+        + gl(verb, 'verb') + objs.slice(1).map(w => gl(w, 'obj')).join('');
+  } else {
+    words.forEach(w => {
+      if (w.conjHead){ out += gl(w) + '，'; return; }
+      const ctx = (w.role === '状语' || w.role === '情态') ? 'adv'
+                : (w.role === '表语') ? 'pred'
+                : (w.role === '定语' || w.role === '宾语的定语') ? 'attr' : 'plain';
+      out += gl(w, ctx);
+      if (w.comma) out += '，';
+    });
+  }
+
+  words.forEach(w => { if (w.bad) errs.push(w.word + '：' + w.bad); });
+  const punct = (words[words.length - 1] || {}).punct || '';
+  if (out){
+    if (/[!！]/.test(punct)) out += '！';
+    else if (/[?？]/.test(punct)) out += '？';
+    else if (/,|，/.test(punct)) out += '，';
+    else out += tags.has('疑问') ? '？' : '。';
+  } else out = '—';
+  return {words, tags: [...tags], out, errs};
+}
+
+function render(){
+  const text = document.getElementById('in').value;
+  const res = analyse(text);
+  const syn = document.getElementById('syn');
+  syn.innerHTML = '';
+  (res.tags.length ? res.tags : ['等待输入']).forEach(t => {
+    const s = document.createElement('span'); s.className = 'pill'; s.textContent = t; syn.appendChild(s);
+  });
+  res.errs.forEach(e => {
+    const s = document.createElement('span'); s.className = 'pill warn'; s.textContent = e; syn.appendChild(s);
+  });
+  const box = document.getElementById('tr');
+  box.innerHTML = '';
+  box.appendChild(document.createTextNode(res.out));
+  const sm = document.createElement('small');
+  sm.textContent = res.words.map(w => w.word).join(' · ') || '—';
+  box.appendChild(sm);
+  const tb = document.querySelector('#tb tbody');
+  tb.innerHTML = '';
+  res.words.forEach(w => {
+    const tr = document.createElement('tr');
+    const role = w.role || (w.special ? w.special : '—');
+    [w.word, w.root, w.gloss, w.tail, w.pos, role].forEach((c, i) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if (i === 0) td.className = 'w';
+      else if (i === 1) td.className = 'r' + (w.bad ? ' bad' : '');
+      else if (i === 2) { if (w.bad) td.className = 'bad'; }
+      else if (i === 3) td.className = 't';
+      else if (i === 5) td.className = 'role';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+const exBox = document.getElementById('ex');
+EX.forEach(s => {
+  const b = document.createElement('button');
+  b.textContent = s;
+  b.onclick = () => { document.getElementById('in').value = s; render(); };
+  exBox.appendChild(b);
+});
+const inp = document.getElementById('in');
+inp.addEventListener('input', render);
+inp.value = EX[0];
+render();
+</script>
+</body>
+</html>
